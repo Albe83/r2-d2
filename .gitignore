@@ -27,3 +27,4 @@ rustc-ice-*.txt
 benchmarks/data/
 benchmarks/results/
 __pycache__/
+.venv/
