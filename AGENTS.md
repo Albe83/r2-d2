@@ -12,6 +12,15 @@ cargo test --locked
 .venv/bin/python tests/check_contracts.py   # offline, no servers
 .venv/bin/python tests/check_llama_mock.py
 .venv/bin/python tests/check_http.py        # requires cargo build first; spawns mock + target/debug/r2d2
+python3 -m unittest discover -s benchmarks/tests -v  # offline benchmark tests
+```
+
+ChaosNLI benchmark (Python stdlib, data/results ignored):
+
+```sh
+python3 benchmarks/prepare.py
+python3 benchmarks/run.py --suite smoke --seed 42 --endpoint http://127.0.0.1:8082/v1/systemone --model qwen4-35b --output benchmarks/results/baseline-smoke
+python3 benchmarks/evaluate.py --input benchmarks/results/baseline-smoke
 ```
 
 - Python deps are not vendored; if `.venv` is missing:
