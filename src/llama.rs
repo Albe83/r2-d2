@@ -55,20 +55,7 @@ impl LlamaClient {
         prompt: &str,
         labels: &[Label],
     ) -> Result<Observation, ReadError> {
-        let letters: String = labels.iter().map(|label| label.letter).collect();
-        let body = json!({
-            "prompt": prompt,
-            "grammar": format!("root ::= [{letters}]"),
-            "n_probs": labels.len(),
-            "n_predict": 1,
-            "post_sampling_probs": true,
-            "stream": false,
-            "temperature": 1.0,
-            "top_k": 0,
-            "top_p": 1.0,
-            "min_p": 0.0,
-            "repeat_penalty": 1.0
-        });
+        let body = completion_body(prompt, labels);
         let response = self
             .http
             .post(self.endpoint.clone())
@@ -80,6 +67,23 @@ impl LlamaClient {
         }
         response.json::<Readout>().await?.extract(labels)
     }
+}
+
+fn completion_body(prompt: &str, labels: &[Label]) -> serde_json::Value {
+    let letters: String = labels.iter().map(|label| label.letter).collect();
+    json!({
+        "prompt": prompt,
+        "grammar": format!("root ::= [{letters}]"),
+        "n_probs": labels.len(),
+        "n_predict": 1,
+        "post_sampling_probs": true,
+        "stream": false,
+        "temperature": 1.0,
+        "top_k": 0,
+        "top_p": 1.0,
+        "min_p": 0.0,
+        "repeat_penalty": 1.0
+    })
 }
 
 #[derive(Deserialize)]
@@ -172,6 +176,67 @@ mod tests {
             json!([{"token":"A","prob":-0.1},{"token":"B","prob":1.1}]),
         ] {
             assert_eq!(parse(rows).unwrap_err(), ReadError::InvalidReadout);
+        }
+    }
+
+    #[test]
+    fn completion_constrains_one_token_and_preserves_prompt() {
+        let prompt = "Città Alta\nAnswer:";
+        let labels = ['A', 'B', 'C'].map(|letter| Label {
+            letter,
+            key: format!("key-{letter}"),
+        });
+        assert_eq!(
+            completion_body(prompt, &labels),
+            json!({
+                "prompt":prompt,"grammar":"root ::= [ABC]","n_probs":3,
+                "n_predict":1,"post_sampling_probs":true,"stream":false,
+                "temperature":1.0,"top_k":0,"top_p":1.0,"min_p":0.0,"repeat_penalty":1.0
+            })
+        );
+        let binary = completion_body(prompt, &labels[..2]);
+        assert_eq!(binary["grammar"], "root ::= [AB]");
+        assert_eq!(binary["n_probs"], 2);
+    }
+
+    #[test]
+    fn corrects_only_small_probability_rounding_errors() {
+        let obs = parse(json!([{"token":"A","prob":0.25},{"token":"B","prob":0.7499995}])).unwrap();
+        assert!((obs.probabilities.values().sum::<f64>() - 1.0).abs() < 1e-12);
+        assert!((obs.probabilities[&'A'] - 0.25 / 0.9999995).abs() < 1e-12);
+        let invalid = json!([{"token":"A","prob":0.25},{"token":"B","prob":0.74999}]);
+        assert_eq!(parse(invalid).unwrap_err(), ReadError::InvalidReadout);
+    }
+
+    #[test]
+    fn rejects_wrong_token_count_even_with_valid_candidates() {
+        let labels = ['A', 'B'].map(|letter| Label {
+            letter,
+            key: letter.to_string(),
+        });
+        for count in [0, 2] {
+            let data = json!({
+                "tokens_predicted":count,"tokens_evaluated":10,
+                "completion_probabilities":[{"top_probs":[{"token":"A","prob":0.4},{"token":"B","prob":0.6}]}]
+            });
+            let readout: Readout = serde_json::from_value(data).unwrap();
+            assert_eq!(
+                readout.extract(&labels).unwrap_err(),
+                ReadError::InvalidReadout
+            );
+        }
+    }
+
+    #[test]
+    fn requires_exactly_one_post_sampling_position() {
+        let position = json!({"top_probs":[]});
+        for positions in [
+            json!([]),
+            json!([position, position]),
+            json!([{"top_logprobs":[]}]),
+        ] {
+            let data = json!({"tokens_evaluated":1,"tokens_predicted":1,"completion_probabilities":positions});
+            assert!(serde_json::from_value::<Readout>(data).is_err());
         }
     }
 }

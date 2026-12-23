@@ -1,4 +1,18 @@
-# Static decision tests
+# Testing R2D2
+
+## Rust unit tests
+
+Run the unit tests from the repository root without starting any servers. No Python environment or model is required.
+
+```sh
+cargo test --locked -- --skip loopback_
+```
+
+Use `cargo test --locked decision::tests` to focus on scoring. Replace `decision` with `prompt`, `llama`, `systemone` or `http` to select another module. The tests live beside the code under `#[cfg(test)]`.
+
+Run `cargo test --locked` to include the Rust HTTP validation test. Its `loopback_` prefix marks a test that opens a temporary local socket. The separate [full HTTP test](#full-http-test-with-the-mock) exercises the real request loop against the Python backend.
+
+## Static decision tests
 
 Each [case](cases) contains three JSON objects. The filename stem is the case ID. The original case, `incident`, uses the three separate files in [examples](../examples) to keep the public OpenAPI example in sync.
 

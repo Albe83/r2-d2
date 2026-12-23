@@ -20,6 +20,16 @@ fn error(status: StatusCode, message: impl Into<String>) -> ApiError {
     (status, Json(json!({"error": message.into()})))
 }
 
+fn inference_error(err: ReadError) -> ApiError {
+    match err {
+        ReadError::Timeout => error(StatusCode::GATEWAY_TIMEOUT, "Inference timed out"),
+        ReadError::Unavailable => error(StatusCode::BAD_GATEWAY, "Inference request failed"),
+        ReadError::InvalidReadout => {
+            error(StatusCode::BAD_GATEWAY, "Invalid inference probabilities")
+        }
+    }
+}
+
 async fn handle(
     State(client): State<LlamaClient>,
     body: Result<Json<Value>, JsonRejection>,
@@ -40,19 +50,26 @@ async fn handle(
     decision::decide(&client, request)
         .await
         .map(Json)
-        .map_err(|err| match err {
-            ReadError::Timeout => error(StatusCode::GATEWAY_TIMEOUT, "Inference timed out"),
-            ReadError::Unavailable => error(StatusCode::BAD_GATEWAY, "Inference request failed"),
-            ReadError::InvalidReadout => {
-                error(StatusCode::BAD_GATEWAY, "Invalid inference probabilities")
-            }
-        })
+        .map_err(inference_error)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn maps_backend_errors_to_gateway_responses() {
+        for (error, expected) in [
+            (ReadError::Timeout, StatusCode::GATEWAY_TIMEOUT),
+            (ReadError::Unavailable, StatusCode::BAD_GATEWAY),
+            (ReadError::InvalidReadout, StatusCode::BAD_GATEWAY),
+        ] {
+            let (status, Json(payload)) = inference_error(error);
+            assert_eq!(status, expected);
+            assert!(!payload["error"].as_str().unwrap().is_empty());
+        }
+    }
 
     async fn start() -> (reqwest::Client, String) {
         let socket = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
@@ -63,7 +80,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn rejects_invalid_requests() {
+    async fn loopback_rejects_invalid_requests() {
         let (client, url) = start().await;
         let choices: serde_json::Map<String, Value> =
             (0..27).map(|i| (i.to_string(), Value::Null)).collect();
