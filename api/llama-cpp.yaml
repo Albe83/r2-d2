@@ -1,0 +1,86 @@
+openapi: 3.1.1
+info:
+  title: R2D2 native llama.cpp readout probe
+  version: 0.1.0-draft
+  description: Experimental client requirements for one constrained token. Verify against the target build before selecting the route.
+paths:
+  /completion:
+    post:
+      operationId: readLabelProbabilities
+      summary: Read the post-sampling candidate distribution for one question
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Probe'
+            example:
+              prompt: '<fully rendered Qwen chat prompt>'
+              grammar: 'root ::= [ABC]'
+              n_probs: 3
+              n_predict: 1
+              post_sampling_probs: true
+              stream: false
+              temperature: 1
+              top_k: 0
+              top_p: 1
+              min_p: 0
+              repeat_penalty: 1
+      responses:
+        '200':
+          description: Fields consumed by the probe. Check label coverage separately.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Readout'
+              example:
+                content: B
+                tokens_evaluated: 87
+                tokens_predicted: 1
+                completion_probabilities:
+                  - top_probs:
+                      - {token: A, prob: 0.94}
+                      - {token: C, prob: 0.04}
+                      - {token: B, prob: 0.02}
+components:
+  schemas:
+    Probe:
+      type: object
+      required: [prompt, grammar, n_probs, n_predict, post_sampling_probs, stream,
+                 temperature, top_k, top_p, min_p, repeat_penalty]
+      properties:
+        prompt: {type: string, minLength: 1}
+        grammar: {type: string, minLength: 1}
+        n_probs: {type: integer, minimum: 2, maximum: 26}
+        n_predict: {type: integer, const: 1}
+        post_sampling_probs: {type: boolean, const: true}
+        stream: {type: boolean, const: false}
+        temperature: {type: number, const: 1}
+        top_k: {type: integer, const: 0}
+        top_p: {type: number, const: 1}
+        min_p: {type: number, const: 0}
+        repeat_penalty: {type: number, const: 1}
+    Readout:
+      type: object
+      required: [tokens_evaluated, tokens_predicted, completion_probabilities]
+      properties:
+        tokens_evaluated: {type: integer, minimum: 0}
+        tokens_predicted: {type: integer, const: 1}
+        completion_probabilities:
+          type: array
+          minItems: 1
+          maxItems: 1
+          items:
+            type: object
+            required: [top_probs]
+            properties:
+              top_probs:
+                type: array
+                minItems: 2
+                maxItems: 26
+                items:
+                  type: object
+                  required: [token, prob]
+                  properties:
+                    token: {type: string, pattern: '^[A-Z]$'}
+                    prob: {type: number, minimum: 0, maximum: 1}

@@ -1,0 +1,24 @@
+# HTTP contracts
+
+[systemone.yaml](systemone.yaml) defines the success path for the first Rust implementation. LiteLLM calls `POST /v1/systemone` with a text state and named questions. R2D2 returns one answer per key. See the [request flow](../docs/request-flow.md) for the calculation behind each field.
+
+| Input | R2D2 profile | Reason |
+| --- | --- | --- |
+| All questions | Explicit text instructions | Each rendered prompt includes the question |
+| choice | 2–26 keys with text or null descriptions | A–Z labels and confidence defined for at least two alternatives |
+| noul | Fixed Yes and No | The returned value is the probability of Yes |
+| score | 2–10 ordered text levels | Zero-based scale, with the upper limit from LiteLLM |
+
+LiteLLM's [TypeSafe provider](https://github.com/BerriAI/litellm/blob/main/litellm/llms/typesafe/decisions/transformation.py) delegates serialization to [ir_to_systemone_request](https://github.com/BerriAI/litellm/blob/main/litellm/llms/base_llm/decisions/transformation.py). Its [types](https://github.com/BerriAI/litellm/blob/main/litellm/types/decisions.py) also allow structured state, optional instructions, custom binary criteria and larger choice sets. Keep client requests within the table above. Verify the actual forwarded body on the deployed version. Only successful responses are specified at this stage.
+
+[llama-cpp.yaml](llama-cpp.yaml) describes the native probe in the [readout experiment](../docs/llama-cpp.md). The inline prompt is a placeholder and the response is synthetic. Extra backend fields are allowed. Match candidates by token. Confirm the full label set, probability mass and token counts on a real capture. Compare with the chat route before settling on the client implementation.
+
+## Run the contract checks from the repository root
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install openapi-spec-validator==0.9.0 PyYAML jsonschema
+.venv/bin/python tests/check_contracts.py
+```
+
+This offline check uses the example files and the native probe's embedded examples. Python is only needed for this development check. The service runs in Rust.

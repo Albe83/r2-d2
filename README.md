@@ -19,6 +19,10 @@ sequenceDiagram
 
 R2D2 is a standalone, stateless HTTP service. LiteLLM handles client-facing protocol conversion. R2D2 exposes one System One endpoint and calls its local llama.cpp instance directly.
 
+## API contracts
+
+[System One](api/systemone.yaml) defines the public text API. The [native llama.cpp probe](api/llama-cpp.yaml) describes a candidate backend call. See [scope and validation](api/README.md) before changing either file.
+
 ## Start here
 
 1. [Verify the probability readout](docs/llama-cpp.md) on the target build. A valid generated letter alone is insufficient.
