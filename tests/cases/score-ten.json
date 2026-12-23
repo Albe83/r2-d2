@@ -1,0 +1,81 @@
+{
+  "request": {
+    "model": "qwen4-35b",
+    "state": "Peak load reached.",
+    "questions": {
+      "load": {
+        "type": "score",
+        "instructions": "Rate load.",
+        "criteria": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9"
+        ]
+      }
+    }
+  },
+  "observations": {
+    "load": {
+      "sampled": "J",
+      "probabilities": {
+        "A": 0,
+        "B": 0,
+        "C": 0,
+        "D": 0,
+        "E": 0,
+        "F": 0,
+        "G": 0,
+        "H": 0,
+        "I": 0,
+        "J": 1
+      },
+      "input_tokens": 58,
+      "output_tokens": 1
+    }
+  },
+  "response": {
+    "model": "qwen4-35b",
+    "answers": {
+      "load": {
+        "type": "score",
+        "score": 9,
+        "confidence": 1,
+        "legend": {
+          "0": "0",
+          "1": "1",
+          "2": "2",
+          "3": "3",
+          "4": "4",
+          "5": "5",
+          "6": "6",
+          "7": "7",
+          "8": "8",
+          "9": "9"
+        },
+        "probabilities": {
+          "0": 0,
+          "1": 0,
+          "2": 0,
+          "3": 0,
+          "4": 0,
+          "5": 0,
+          "6": 0,
+          "7": 0,
+          "8": 0,
+          "9": 1
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 58,
+      "output_tokens": 1
+    }
+  }
+}

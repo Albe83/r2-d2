@@ -41,4 +41,6 @@ The [synthetic observations](examples/observations.json) deliberately include a 
 
 These numbers test the arithmetic. A live model will produce its own distribution.
 
+See the [static test cases](tests/README.md) for evaluator checks and comparison of saved HTTP responses.
+
 [Apache License 2.0](LICENSE)

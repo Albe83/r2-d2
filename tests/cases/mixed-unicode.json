@@ -1,0 +1,82 @@
+{
+  "request": {
+    "model": "qwen4-35b",
+    "state": "Sede \"Città Alta\"\nServizio offline — ticket #42",
+    "questions": {
+      "verifica.1": {
+        "type": "noul",
+        "instructions": "Il servizio è disponibile?"
+      },
+      "coda/IT": {
+        "type": "choice",
+        "instructions": "A chi assegnare?",
+        "criteria": {
+          "utenti": null,
+          "reti": "Connettività",
+          "sviluppo": null
+        }
+      },
+      "verifica.2": {
+        "type": "noul",
+        "instructions": "Serve un intervento?"
+      }
+    }
+  },
+  "observations": {
+    "verifica.1": {
+      "sampled": "B",
+      "probabilities": {
+        "B": 0.99,
+        "A": 0.01
+      },
+      "input_tokens": 51,
+      "output_tokens": 1
+    },
+    "coda/IT": {
+      "sampled": "C",
+      "probabilities": {
+        "C": 0.1,
+        "A": 0.1,
+        "B": 0.8
+      },
+      "input_tokens": 73,
+      "output_tokens": 1
+    },
+    "verifica.2": {
+      "sampled": "A",
+      "probabilities": {
+        "B": 0.07,
+        "A": 0.93
+      },
+      "input_tokens": 54,
+      "output_tokens": 1
+    }
+  },
+  "response": {
+    "model": "qwen4-35b",
+    "answers": {
+      "verifica.1": {
+        "type": "noul",
+        "noul": 0.01
+      },
+      "coda/IT": {
+        "type": "choice",
+        "choice": "reti",
+        "probabilities": {
+          "utenti": 0.1,
+          "reti": 0.8,
+          "sviluppo": 0.1
+        },
+        "confidence": 0.7
+      },
+      "verifica.2": {
+        "type": "noul",
+        "noul": 0.93
+      }
+    },
+    "usage": {
+      "input_tokens": 178,
+      "output_tokens": 3
+    }
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "request": {
+    "model": "qwen4-35b",
+    "state": "Route to queue 26.",
+    "questions": {
+      "target": {
+        "type": "choice",
+        "instructions": "Which queue?",
+        "criteria": {
+          "queue-1": null,
+          "queue-2": null,
+          "queue-3": null,
+          "queue-4": null,
+          "queue-5": null,
+          "queue-6": null,
+          "queue-7": null,
+          "queue-8": null,
+          "queue-9": null,
+          "queue-10": null,
+          "queue-11": null,
+          "queue-12": null,
+          "queue-13": null,
+          "queue-14": null,
+          "queue-15": null,
+          "queue-16": null,
+          "queue-17": null,
+          "queue-18": null,
+          "queue-19": null,
+          "queue-20": null,
+          "queue-21": null,
+          "queue-22": null,
+          "queue-23": null,
+          "queue-24": null,
+          "queue-25": null,
+          "queue-26": null
+        }
+      }
+    }
+  },
+  "observations": {
+    "target": {
+      "sampled": "Z",
+      "probabilities": {
+        "A": 0.01,
+        "B": 0.01,
+        "C": 0.01,
+        "D": 0.01,
+        "E": 0.01,
+        "F": 0.01,
+        "G": 0.01,
+        "H": 0.01,
+        "I": 0.01,
+        "J": 0.01,
+        "K": 0.01,
+        "L": 0.01,
+        "M": 0.01,
+        "N": 0.01,
+        "O": 0.01,
+        "P": 0.01,
+        "Q": 0.01,
+        "R": 0.01,
+        "S": 0.01,
+        "T": 0.01,
+        "U": 0.01,
+        "V": 0.01,
+        "W": 0.01,
+        "X": 0.01,
+        "Y": 0.01,
+        "Z": 0.75
+      },
+      "input_tokens": 210,
+      "output_tokens": 1
+    }
+  },
+  "response": {
+    "model": "qwen4-35b",
+    "answers": {
+      "target": {
+        "type": "choice",
+        "choice": "queue-26",
+        "probabilities": {
+          "queue-1": 0.01,
+          "queue-2": 0.01,
+          "queue-3": 0.01,
+          "queue-4": 0.01,
+          "queue-5": 0.01,
+          "queue-6": 0.01,
+          "queue-7": 0.01,
+          "queue-8": 0.01,
+          "queue-9": 0.01,
+          "queue-10": 0.01,
+          "queue-11": 0.01,
+          "queue-12": 0.01,
+          "queue-13": 0.01,
+          "queue-14": 0.01,
+          "queue-15": 0.01,
+          "queue-16": 0.01,
+          "queue-17": 0.01,
+          "queue-18": 0.01,
+          "queue-19": 0.01,
+          "queue-20": 0.01,
+          "queue-21": 0.01,
+          "queue-22": 0.01,
+          "queue-23": 0.01,
+          "queue-24": 0.01,
+          "queue-25": 0.01,
+          "queue-26": 0.75
+        },
+        "confidence": 0.74
+      }
+    },
+    "usage": {
+      "input_tokens": 210,
+      "output_tokens": 1
+    }
+  }
+}

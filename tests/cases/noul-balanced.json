@@ -1,0 +1,36 @@
+{
+  "request": {
+    "model": "qwen4-35b",
+    "state": "No status available.",
+    "questions": {
+      "ready": {
+        "type": "noul",
+        "instructions": "Is the system ready?"
+      }
+    }
+  },
+  "observations": {
+    "ready": {
+      "sampled": "B",
+      "probabilities": {
+        "B": 0.5,
+        "A": 0.5
+      },
+      "input_tokens": 33,
+      "output_tokens": 1
+    }
+  },
+  "response": {
+    "model": "qwen4-35b",
+    "answers": {
+      "ready": {
+        "type": "noul",
+        "noul": 0.5
+      }
+    },
+    "usage": {
+      "input_tokens": 33,
+      "output_tokens": 1
+    }
+  }
+}

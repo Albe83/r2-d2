@@ -1,0 +1,45 @@
+{
+  "request": {
+    "model": "qwen4-35b",
+    "state": "Route to Zulu.",
+    "questions": {
+      "queue": {
+        "type": "choice",
+        "instructions": "Select a queue.",
+        "criteria": {
+          "zulu": null,
+          "alpha": "Queue A"
+        }
+      }
+    }
+  },
+  "observations": {
+    "queue": {
+      "sampled": "B",
+      "probabilities": {
+        "B": 0.15,
+        "A": 0.85
+      },
+      "input_tokens": 47,
+      "output_tokens": 1
+    }
+  },
+  "response": {
+    "model": "qwen4-35b",
+    "answers": {
+      "queue": {
+        "type": "choice",
+        "choice": "zulu",
+        "probabilities": {
+          "alpha": 0.15,
+          "zulu": 0.85
+        },
+        "confidence": 0.7
+      }
+    },
+    "usage": {
+      "input_tokens": 47,
+      "output_tokens": 1
+    }
+  }
+}

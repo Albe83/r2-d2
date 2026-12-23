@@ -1,0 +1,49 @@
+{
+  "request": {
+    "model": "qwen4-35b",
+    "state": "Power use is low.",
+    "questions": {
+      "load": {
+        "type": "score",
+        "instructions": "Rate load.",
+        "criteria": [
+          "Off",
+          "On"
+        ]
+      }
+    }
+  },
+  "observations": {
+    "load": {
+      "sampled": "A",
+      "probabilities": {
+        "A": 0.75,
+        "B": 0.25
+      },
+      "input_tokens": 58,
+      "output_tokens": 1
+    }
+  },
+  "response": {
+    "model": "qwen4-35b",
+    "answers": {
+      "load": {
+        "type": "score",
+        "score": 0.25,
+        "confidence": 0.5,
+        "legend": {
+          "0": "Off",
+          "1": "On"
+        },
+        "probabilities": {
+          "0": 0.75,
+          "1": 0.25
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 58,
+      "output_tokens": 1
+    }
+  }
+}

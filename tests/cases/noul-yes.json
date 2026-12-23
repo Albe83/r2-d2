@@ -1,0 +1,36 @@
+{
+  "request": {
+    "model": "qwen4-35b",
+    "state": "Backup completed.",
+    "questions": {
+      "done": {
+        "type": "noul",
+        "instructions": "Has the backup finished?"
+      }
+    }
+  },
+  "observations": {
+    "done": {
+      "sampled": "A",
+      "probabilities": {
+        "B": 0,
+        "A": 1
+      },
+      "input_tokens": 34,
+      "output_tokens": 1
+    }
+  },
+  "response": {
+    "model": "qwen4-35b",
+    "answers": {
+      "done": {
+        "type": "noul",
+        "noul": 1
+      }
+    },
+    "usage": {
+      "input_tokens": 34,
+      "output_tokens": 1
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "request": {
+    "model": "qwen4-35b",
+    "state": "Maintenance completed.",
+    "questions": {
+      "ongoing": {
+        "type": "noul",
+        "instructions": "Is maintenance still running?"
+      }
+    }
+  },
+  "observations": {
+    "ongoing": {
+      "sampled": "B",
+      "probabilities": {
+        "B": 0.96,
+        "A": 0.04
+      },
+      "input_tokens": 32,
+      "output_tokens": 1
+    }
+  },
+  "response": {
+    "model": "qwen4-35b",
+    "answers": {
+      "ongoing": {
+        "type": "noul",
+        "noul": 0.04
+      }
+    },
+    "usage": {
+      "input_tokens": 32,
+      "output_tokens": 1
+    }
+  }
+}
