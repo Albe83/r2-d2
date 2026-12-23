@@ -47,6 +47,25 @@ sequenceDiagram
 
 The target design is a standalone, stateless HTTP service. LiteLLM handles client-facing protocol conversion. Once scoring is implemented, R2D2 will call its local llama.cpp instance directly.
 
+## Run with Podman
+
+Build from the repository root. The [Containerfile](Containerfile) compiles the locked Rust dependencies on Alpine and copies the release binary into a scratch image. The process runs as UID and GID 65532.
+
+```sh
+podman build -f Containerfile -t localhost/r2d2:0.1.0 .
+podman run --rm --name r2d2 --read-only --cap-drop=ALL \
+  -p 127.0.0.1:8082:8082 localhost/r2d2:0.1.0
+```
+
+From another terminal, submit the example to the container.
+
+```sh
+curl -i http://127.0.0.1:8082/v1/systemone \
+  -H 'Content-Type: application/json' --data-binary @examples/request.json
+```
+
+The image sets `R2D2_LISTEN=0.0.0.0:8082`. The command above publishes the port only on the host loopback interface. When joining an existing Podman pod, publish the port on the pod and omit `-p` on the container. If the pod uses host networking, choose the bind address explicitly with `-e R2D2_LISTEN=127.0.0.1:8082` for local access. The image contains no shell or curl.
+
 ## Internal architecture
 
 Start with the [module map and request trace](docs/architecture.md). The [Rust guide](docs/rust.md) explains how the files, types and functions fit together.
