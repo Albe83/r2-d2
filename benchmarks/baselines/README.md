@@ -25,6 +25,11 @@ and the compact `items.jsonl` / `predictions.jsonl` data (gzipped as
 manifest refer to the uncompressed files). Raw captures remain under the ignored
 `benchmarks/results/` tree.
 
+Issue #2 prompt-profile A/B baselines (`r2d2-v1`, `cole-v1`, `colibri-v1`,
+`colibri-v2` for smoke/standard/repeat), mixed-fixture checks and paired
+comparison reports are under [`prompt-profiles/`](prompt-profiles/); see its
+[README](prompt-profiles/README.md) for the comparative tables and recommendation.
+
 ## Full baseline (4,645 items, 21,742 requests)
 
 - Canonical order: accuracy vs `old_label` `0.6960`, vs `majority_label`

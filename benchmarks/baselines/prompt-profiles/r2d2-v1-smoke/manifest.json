@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "run_id": "issue2-r2d2-v1-smoke",
+  "started_at": "2026-12-23T20:35:32.477589Z",
+  "updated_at": "2026-12-23T20:35:41.172254Z",
+  "finished_at": "2026-12-23T20:35:41.172254Z",
+  "git_sha": "1b1e253229a1e92f1480d53c0b4b34741afa5ef0",
+  "git_dirty": false,
+  "dataset": {
+    "name": "ChaosNLI v1.0",
+    "revision": "eb7cc18dbfa0f161d93a2b22c7856ca0faafcf2b",
+    "source": "https://huggingface.co/datasets/earino/chaosnli",
+    "upstream": "https://github.com/easonnie/ChaosNLI",
+    "license": "CC BY-NC 4.0",
+    "files": {
+      "snli": {
+        "filename": "chaosNLI_snli.jsonl",
+        "sha256": "99f9015ddda7d85f66a087452bc30d53974314fe27e7d589e2f41ad44bd509c1",
+        "records": 1514
+      },
+      "mnli_m": {
+        "filename": "chaosNLI_mnli_m.jsonl",
+        "sha256": "8eb49b589488e7b1a9ec95fb8a864bd50f0509b4f808eed0aed3f8167617664d",
+        "records": 1599
+      },
+      "alphanli": {
+        "filename": "chaosNLI_alphanli.jsonl",
+        "sha256": "f55817ecc11a02ba3030cd7d2c567d23843456809020723abad53f4fde024c9e",
+        "records": 1532
+      }
+    }
+  },
+  "suite": "smoke",
+  "seed": 42,
+  "endpoint": "http://127.0.0.1:8082/v1/systemone",
+  "model": "qwen4-35b",
+  "template_version": "systemone-choice-v1",
+  "timeout_seconds": 60.0,
+  "planned_count": 28,
+  "plan_sha256": "af8c6d1811dfea906647a698bcb78d4d5909b5029e86db7c22eb190ea6b8a6a5",
+  "backend_build": "unknown",
+  "quantization": "IQ3_XXS",
+  "sampling": {
+    "temperature": 1.0,
+    "top_k": 0,
+    "top_p": 1.0,
+    "min_p": 0.0,
+    "repeat_penalty": 1.0
+  },
+  "prompt_profile": "r2d2-v1",
+  "raw_capture": {
+    "file": "raw.jsonl.gz",
+    "sha256": "f0930453868a21f2584fac5893014d6024569377709545a3a6a0776f158301a5",
+    "bytes": 22160
+  },
+  "predictions_file": {
+    "file": "predictions.jsonl",
+    "sha256": "8ca72c744d3138a9102e51dfc3617425653b383756839687224b258d70656590",
+    "bytes": 26933
+  }
+}

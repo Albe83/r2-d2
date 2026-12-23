@@ -1,0 +1,344 @@
+{
+  "profile": "colibri-v2",
+  "cases": 11,
+  "valid": 11,
+  "invalid": 0,
+  "results": [
+    {
+      "case": "incident",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "qwen4-35b",
+        "answers": {
+          "routing": {
+            "type": "choice",
+            "choice": "sre",
+            "probabilities": {
+              "sre": 0.9984672537590568,
+              "developer": 5.6282103295523936e-05,
+              "helpdesk": 0.0014764641376478098
+            },
+            "confidence": 0.9977008806385852
+          },
+          "urgent": {
+            "type": "noul",
+            "noul": 0.9990891242489106
+          },
+          "severity": {
+            "type": "score",
+            "score": 2.999967028375693,
+            "legend": {
+              "0": "Low",
+              "1": "Medium",
+              "2": "High",
+              "3": "Critical"
+            },
+            "probabilities": {
+              "0": 2.493404608814308e-09,
+              "1": 1.1924075042451536e-09,
+              "2": 3.2961759277665716e-05,
+              "3": 0.9999670345549102
+            },
+            "confidence": 0.9999560460732136
+          }
+        },
+        "usage": {
+          "input_tokens": 213,
+          "output_tokens": 3
+        }
+      }
+    },
+    {
+      "case": "choice-26",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "qwen4-35b",
+        "answers": {
+          "target": {
+            "type": "choice",
+            "choice": "queue-26",
+            "probabilities": {
+              "queue-1": 3.1070458316505946e-06,
+              "queue-2": 7.553909733210753e-07,
+              "queue-3": 1.9647502051142325e-06,
+              "queue-4": 3.276459539057776e-06,
+              "queue-5": 1.3431087649600925e-05,
+              "queue-6": 0.0013518143207105814,
+              "queue-7": 6.961795595410084e-07,
+              "queue-8": 2.9634465594475145e-06,
+              "queue-9": 0.00019741168877842225,
+              "queue-10": 8.453864207930965e-07,
+              "queue-11": 6.943283366670804e-07,
+              "queue-12": 5.023338970754907e-07,
+              "queue-13": 3.2624970779538374e-06,
+              "queue-14": 9.690683946528732e-07,
+              "queue-15": 5.363816327189939e-06,
+              "queue-16": 3.6966483754850536e-07,
+              "queue-17": 1.591214788110793e-05,
+              "queue-18": 3.107133343971526e-05,
+              "queue-19": 1.5300264250331266e-06,
+              "queue-20": 3.0896612915964195e-05,
+              "queue-21": 6.479729163885713e-06,
+              "queue-22": 3.1949475168263575e-07,
+              "queue-23": 7.501793370003887e-06,
+              "queue-24": 5.338819847836303e-06,
+              "queue-25": 1.856357584931807e-05,
+              "queue-26": 0.9982949590012566
+            },
+            "confidence": 0.998226757361307
+          }
+        },
+        "usage": {
+          "input_tokens": 224,
+          "output_tokens": 1
+        }
+      }
+    },
+    {
+      "case": "choice-first",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "qwen4-35b",
+        "answers": {
+          "queue": {
+            "type": "choice",
+            "choice": "zulu",
+            "probabilities": {
+              "zulu": 0.855552528671833,
+              "alpha": 0.14444747132816704
+            },
+            "confidence": 0.7111050573436659
+          }
+        },
+        "usage": {
+          "input_tokens": 62,
+          "output_tokens": 1
+        }
+      }
+    },
+    {
+      "case": "choice-last",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "qwen4-35b",
+        "answers": {
+          "queue": {
+            "type": "choice",
+            "choice": "zulu",
+            "probabilities": {
+              "alpha": 0.00043274696647579996,
+              "zulu": 0.9995672530335241
+            },
+            "confidence": 0.9991345060670482
+          }
+        },
+        "usage": {
+          "input_tokens": 62,
+          "output_tokens": 1
+        }
+      }
+    },
+    {
+      "case": "mixed-unicode",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "qwen4-35b",
+        "answers": {
+          "verifica.1": {
+            "type": "noul",
+            "noul": 0.3761405017656883
+          },
+          "coda/IT": {
+            "type": "choice",
+            "choice": "utenti",
+            "probabilities": {
+              "utenti": 0.886433737947161,
+              "reti": 0.10559554025896446,
+              "sviluppo": 0.007970721793874558
+            },
+            "confidence": 0.8296506069207414
+          },
+          "verifica.2": {
+            "type": "noul",
+            "noul": 0.7888759164835761
+          }
+        },
+        "usage": {
+          "input_tokens": 220,
+          "output_tokens": 3
+        }
+      }
+    },
+    {
+      "case": "noul-balanced",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "qwen4-35b",
+        "answers": {
+          "ready": {
+            "type": "noul",
+            "noul": 0.18380127855260547
+          }
+        },
+        "usage": {
+          "input_tokens": 58,
+          "output_tokens": 1
+        }
+      }
+    },
+    {
+      "case": "noul-no",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "qwen4-35b",
+        "answers": {
+          "ongoing": {
+            "type": "noul",
+            "noul": 4.424961177525375e-05
+          }
+        },
+        "usage": {
+          "input_tokens": 57,
+          "output_tokens": 1
+        }
+      }
+    },
+    {
+      "case": "noul-yes",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "qwen4-35b",
+        "answers": {
+          "done": {
+            "type": "noul",
+            "noul": 0.9999416654859785
+          }
+        },
+        "usage": {
+          "input_tokens": 57,
+          "output_tokens": 1
+        }
+      }
+    },
+    {
+      "case": "score-ten",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "qwen4-35b",
+        "answers": {
+          "load": {
+            "type": "score",
+            "score": 1.2018601443906727,
+            "legend": {
+              "0": "0",
+              "1": "1",
+              "2": "2",
+              "3": "3",
+              "4": "4",
+              "5": "5",
+              "6": "6",
+              "7": "7",
+              "8": "8",
+              "9": "9"
+            },
+            "probabilities": {
+              "0": 0.005792664870586432,
+              "1": 0.8826756135571691,
+              "2": 0.03753577110734129,
+              "3": 0.06867310562605626,
+              "4": 0.0009442189514885577,
+              "5": 0.0008352450033858902,
+              "6": 2.0689916059876645e-06,
+              "7": 5.4509136689328235e-05,
+              "8": 0.0016346317897896923,
+              "9": 0.0018521709658877532
+            },
+            "confidence": 0.8696395706190767
+          }
+        },
+        "usage": {
+          "input_tokens": 98,
+          "output_tokens": 1
+        }
+      }
+    },
+    {
+      "case": "score-two",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "qwen4-35b",
+        "answers": {
+          "load": {
+            "type": "score",
+            "score": 0.37557181744729534,
+            "legend": {
+              "0": "Off",
+              "1": "On"
+            },
+            "probabilities": {
+              "0": 0.6244281825527047,
+              "1": 0.37557181744729534
+            },
+            "confidence": 0.24885636510540943
+          }
+        },
+        "usage": {
+          "input_tokens": 57,
+          "output_tokens": 1
+        }
+      }
+    },
+    {
+      "case": "score-uniform",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "qwen4-35b",
+        "answers": {
+          "load": {
+            "type": "score",
+            "score": 0.046380653774225664,
+            "legend": {
+              "0": "Low",
+              "1": "Normal",
+              "2": "High",
+              "3": "Critical"
+            },
+            "probabilities": {
+              "0": 0.9684997296653897,
+              "1": 0.020687156477054002,
+              "2": 0.006745844275497505,
+              "3": 0.004067269582058885
+            },
+            "confidence": 0.9579996395538529
+          }
+        },
+        "usage": {
+          "input_tokens": 65,
+          "output_tokens": 1
+        }
+      }
+    }
+  ]
+}

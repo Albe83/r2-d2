@@ -1,0 +1,1685 @@
+{
+  "schema_version": 1,
+  "run_id": "issue2-colibri-v2-standard",
+  "suite": "standard",
+  "seed": 42,
+  "model": "qwen4-35b",
+  "endpoint": "http://127.0.0.1:8082/v1/systemone",
+  "template_version": "systemone-choice-v1",
+  "prompt_profile": "colibri-v2",
+  "git_sha": "1b1e253229a1e92f1480d53c0b4b34741afa5ef0",
+  "git_dirty": false,
+  "dataset": {
+    "name": "ChaosNLI v1.0",
+    "revision": "eb7cc18dbfa0f161d93a2b22c7856ca0faafcf2b",
+    "source": "https://huggingface.co/datasets/earino/chaosnli",
+    "upstream": "https://github.com/easonnie/ChaosNLI",
+    "license": "CC BY-NC 4.0",
+    "files": {
+      "snli": {
+        "filename": "chaosNLI_snli.jsonl",
+        "sha256": "99f9015ddda7d85f66a087452bc30d53974314fe27e7d589e2f41ad44bd509c1",
+        "records": 1514
+      },
+      "mnli_m": {
+        "filename": "chaosNLI_mnli_m.jsonl",
+        "sha256": "8eb49b589488e7b1a9ec95fb8a864bd50f0509b4f808eed0aed3f8167617664d",
+        "records": 1599
+      },
+      "alphanli": {
+        "filename": "chaosNLI_alphanli.jsonl",
+        "sha256": "f55817ecc11a02ba3030cd7d2c567d23843456809020723abad53f4fde024c9e",
+        "records": 1532
+      }
+    }
+  },
+  "subsets": {
+    "snli": {
+      "counts": {
+        "selected_items": 100,
+        "planned_jobs": 600,
+        "valid_predictions": 600,
+        "invalid_predictions": 0,
+        "missing_predictions": 0,
+        "http_failures": 0,
+        "invalid_responses": 0,
+        "failure_rate": 0.0,
+        "complete_groups": 100,
+        "incomplete_groups": 0,
+        "coverage_complete_groups": 1.0,
+        "valid_job_coverage": 1.0,
+        "human_tie_items": 1,
+        "prediction_ties": 0,
+        "validation_results": {
+          "ok": 600
+        }
+      },
+      "canonical": {
+        "sample_count": 100,
+        "sample_weight": 100.0,
+        "accuracy_old_label": 0.61,
+        "accuracy_majority_label": 0.81,
+        "accuracy_majority_label_non_tied": 0.8181818181818182,
+        "brier_old_label": 0.6275500496136708,
+        "nll_old_label": 1.6022787282161783,
+        "jsd_label_dist_mean": 0.10223426033396288,
+        "jsd_label_dist_max": 0.6307648425597883,
+        "ece": {
+          "value": 0.2819386568154771,
+          "bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 1,
+              "weight": 1.0,
+              "mean_predicted_probability": 0.4877973924367609,
+              "empirical_accuracy": 0.0
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 3,
+              "weight": 3.0,
+              "mean_predicted_probability": 0.5157883657759514,
+              "empirical_accuracy": 0.0
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 10,
+              "weight": 10.0,
+              "mean_predicted_probability": 0.6481451458493724,
+              "empirical_accuracy": 0.5
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 13,
+              "weight": 13.0,
+              "mean_predicted_probability": 0.757605001337596,
+              "empirical_accuracy": 0.5384615384615384
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 8,
+              "weight": 8.0,
+              "mean_predicted_probability": 0.862979471431848,
+              "empirical_accuracy": 0.625
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 65,
+              "weight": 65.0,
+              "mean_predicted_probability": 0.9834546299145513,
+              "empirical_accuracy": 0.676923076923077
+            }
+          ]
+        },
+        "mean_reported_confidence": 0.8379079852232156,
+        "mean_max_probability": 0.8919386568154767,
+        "selected_items": 100,
+        "evaluated_items": 100,
+        "coverage": 1.0
+      },
+      "mean_probability_argmax": {
+        "sample_count": 100,
+        "sample_weight": 100.0,
+        "accuracy_old_label": 0.58,
+        "accuracy_majority_label": 0.81,
+        "accuracy_majority_label_non_tied": 0.8181818181818182,
+        "brier_old_label": 0.6504512208510397,
+        "nll_old_label": 1.3670619241753985,
+        "jsd_label_dist_mean": 0.08202823295538474,
+        "jsd_label_dist_max": 0.47943123639167196,
+        "ece": {
+          "value": 0.296613548384951,
+          "bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 3,
+              "weight": 3.0,
+              "mean_predicted_probability": 0.4636390400145795,
+              "empirical_accuracy": 0.3333333333333333
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 5,
+              "weight": 5.0,
+              "mean_predicted_probability": 0.539742827726369,
+              "empirical_accuracy": 0.6
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 9,
+              "weight": 9.0,
+              "mean_predicted_probability": 0.6575156626464034,
+              "empirical_accuracy": 0.2222222222222222
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 10,
+              "weight": 10.0,
+              "mean_predicted_probability": 0.7627619360457333,
+              "empirical_accuracy": 0.3
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 13,
+              "weight": 13.0,
+              "mean_predicted_probability": 0.836551631464057,
+              "empirical_accuracy": 0.6153846153846154
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 60,
+              "weight": 60.0,
+              "mean_predicted_probability": 0.9758120053962585,
+              "empirical_accuracy": 0.6833333333333333
+            }
+          ]
+        },
+        "mean_reported_confidence": null,
+        "mean_max_probability": 0.8705878311575878,
+        "complete_groups": 100,
+        "tie_count": 0,
+        "coverage_complete_groups": 1.0
+      },
+      "latency_ms": {
+        "successful_predictions": 600,
+        "p50": 311.58515399874886,
+        "p95": 321.1462071496498,
+        "p99": 332.6391126954695
+      },
+      "tokens": {
+        "input_tokens": 80616,
+        "output_tokens": 600,
+        "total_tokens": 81216,
+        "predictions_with_usage": 600
+      },
+      "wall_time_seconds": 424.2575535774231,
+      "all_orders": {
+        "sample_count": 600,
+        "sample_weight": 1.0,
+        "accuracy_old_label": 0.5799999999999998,
+        "accuracy_majority_label": 0.7866666666666713,
+        "accuracy_majority_label_non_tied": 0.7946127946127918,
+        "brier_old_label": 0.7090056344885982,
+        "nll_old_label": 2.0934931334821396,
+        "jsd_label_dist_mean": 0.12461239599383453,
+        "jsd_label_dist_max": 0.6741611874341391,
+        "ece": {
+          "value": 0.33117165085522626,
+          "bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 5,
+              "weight": 0.008333333333333333,
+              "mean_predicted_probability": 0.4901051562792801,
+              "empirical_accuracy": 0.4
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 29,
+              "weight": 0.048333333333333305,
+              "mean_predicted_probability": 0.5432910665456705,
+              "empirical_accuracy": 0.24137931034482774
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 37,
+              "weight": 0.06166666666666661,
+              "mean_predicted_probability": 0.6482829126631506,
+              "empirical_accuracy": 0.43243243243243285
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 41,
+              "weight": 0.06833333333333327,
+              "mean_predicted_probability": 0.7488515739364286,
+              "empirical_accuracy": 0.43902439024390283
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 54,
+              "weight": 0.0899999999999999,
+              "mean_predicted_probability": 0.8571296671067199,
+              "empirical_accuracy": 0.5740740740740743
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 434,
+              "weight": 0.7233333333333365,
+              "mean_predicted_probability": 0.985075206171012,
+              "empirical_accuracy": 0.6313364055299491
+            }
+          ]
+        },
+        "mean_reported_confidence": 0.866757476282828,
+        "mean_max_probability": 0.9111716508552254,
+        "complete_groups": 100,
+        "predictions_used": 600,
+        "coverage_complete_groups": 1.0
+      },
+      "order_sensitivity": {
+        "complete_groups": 100,
+        "flip_count": 33,
+        "flip_rate": 0.33,
+        "winner_disagreement_fraction_mean": 0.1433333333333333,
+        "pairwise_jsd_mean": 0.08255423335623346,
+        "pairwise_jsd_max": 0.905870481334998,
+        "winner_frequency_by_displayed_position": {
+          "A": {
+            "count": 196,
+            "fraction": 0.3266666666666665
+          },
+          "B": {
+            "count": 204,
+            "fraction": 0.3399999999999997
+          },
+          "C": {
+            "count": 200,
+            "fraction": 0.3333333333333331
+          }
+        },
+        "mean_probability_old_label_by_position": {
+          "A": {
+            "count": 200,
+            "weight": 0.3333333333333331,
+            "mean_probability": 0.5566298330049803
+          },
+          "B": {
+            "count": 200,
+            "weight": 0.3333333333333331,
+            "mean_probability": 0.602670948112078
+          },
+          "C": {
+            "count": 200,
+            "weight": 0.3333333333333331,
+            "mean_probability": 0.585275574485093
+          }
+        }
+      }
+    },
+    "mnli_m": {
+      "counts": {
+        "selected_items": 100,
+        "planned_jobs": 600,
+        "valid_predictions": 600,
+        "invalid_predictions": 0,
+        "missing_predictions": 0,
+        "http_failures": 0,
+        "invalid_responses": 0,
+        "failure_rate": 0.0,
+        "complete_groups": 100,
+        "incomplete_groups": 0,
+        "coverage_complete_groups": 1.0,
+        "valid_job_coverage": 1.0,
+        "human_tie_items": 0,
+        "prediction_ties": 0,
+        "validation_results": {
+          "ok": 600
+        }
+      },
+      "canonical": {
+        "sample_count": 100,
+        "sample_weight": 100.0,
+        "accuracy_old_label": 0.62,
+        "accuracy_majority_label": 0.55,
+        "accuracy_majority_label_non_tied": 0.55,
+        "brier_old_label": 0.562805749845081,
+        "nll_old_label": 1.3489891780069303,
+        "jsd_label_dist_mean": 0.187415084121302,
+        "jsd_label_dist_max": 0.5565690354195655,
+        "ece": {
+          "value": 0.2197022797748013,
+          "bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 1,
+              "weight": 1.0,
+              "mean_predicted_probability": 0.4468002792144014,
+              "empirical_accuracy": 1.0
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 12,
+              "weight": 12.0,
+              "mean_predicted_probability": 0.5481891667288923,
+              "empirical_accuracy": 0.4166666666666667
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 13,
+              "weight": 13.0,
+              "mean_predicted_probability": 0.6337257996871851,
+              "empirical_accuracy": 0.46153846153846156
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 11,
+              "weight": 11.0,
+              "mean_predicted_probability": 0.733078056018356,
+              "empirical_accuracy": 0.2727272727272727
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 15,
+              "weight": 15.0,
+              "mean_predicted_probability": 0.8536928406783971,
+              "empirical_accuracy": 0.6666666666666666
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 48,
+              "weight": 48.0,
+              "mean_predicted_probability": 0.9735639923674281,
+              "empirical_accuracy": 0.7708333333333334
+            }
+          ]
+        },
+        "mean_reported_confidence": 0.742957428038634,
+        "mean_max_probability": 0.8286382853590892,
+        "selected_items": 100,
+        "evaluated_items": 100,
+        "coverage": 1.0
+      },
+      "mean_probability_argmax": {
+        "sample_count": 100,
+        "sample_weight": 100.0,
+        "accuracy_old_label": 0.69,
+        "accuracy_majority_label": 0.7,
+        "accuracy_majority_label_non_tied": 0.7,
+        "brier_old_label": 0.5100726312536257,
+        "nll_old_label": 1.0336268219591627,
+        "jsd_label_dist_mean": 0.08801384311453264,
+        "jsd_label_dist_max": 0.45380256937876184,
+        "ece": {
+          "value": 0.18109135371916107,
+          "bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 6,
+              "weight": 6.0,
+              "mean_predicted_probability": 0.474691779348204,
+              "empirical_accuracy": 0.6666666666666666
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 11,
+              "weight": 11.0,
+              "mean_predicted_probability": 0.5494685583816239,
+              "empirical_accuracy": 0.7272727272727273
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 15,
+              "weight": 15.0,
+              "mean_predicted_probability": 0.6596116430443715,
+              "empirical_accuracy": 0.7333333333333333
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 17,
+              "weight": 17.0,
+              "mean_predicted_probability": 0.7465006981050077,
+              "empirical_accuracy": 0.5294117647058824
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 18,
+              "weight": 18.0,
+              "mean_predicted_probability": 0.8534383257136006,
+              "empirical_accuracy": 0.6666666666666666
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 33,
+              "weight": 33.0,
+              "mean_predicted_probability": 0.9649458516739038,
+              "empirical_accuracy": 0.7575757575757576
+            }
+          ]
+        },
+        "mean_reported_confidence": null,
+        "mean_max_probability": 0.7868209429982141,
+        "complete_groups": 100,
+        "tie_count": 0,
+        "coverage_complete_groups": 1.0
+      },
+      "latency_ms": {
+        "successful_predictions": 600,
+        "p50": 308.9656584961631,
+        "p95": 322.82536620077735,
+        "p99": 333.0920294798125
+      },
+      "tokens": {
+        "input_tokens": 86448,
+        "output_tokens": 600,
+        "total_tokens": 87048,
+        "predictions_with_usage": 600
+      },
+      "wall_time_seconds": 423.7145435810089,
+      "all_orders": {
+        "sample_count": 600,
+        "sample_weight": 1.0,
+        "accuracy_old_label": 0.6166666666666674,
+        "accuracy_majority_label": 0.6733333333333353,
+        "accuracy_majority_label_non_tied": 0.6733333333333289,
+        "brier_old_label": 0.6332466686351569,
+        "nll_old_label": 1.7763685102365139,
+        "jsd_label_dist_mean": 0.17426252123332608,
+        "jsd_label_dist_max": 0.766089665573116,
+        "ece": {
+          "value": 0.2630333006982341,
+          "bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 1,
+              "weight": 0.0016666666666666668,
+              "mean_predicted_probability": 0.3548791430871255,
+              "empirical_accuracy": 0.0
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 10,
+              "weight": 0.016666666666666666,
+              "mean_predicted_probability": 0.45365017312340417,
+              "empirical_accuracy": 0.7000000000000001
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 55,
+              "weight": 0.09166666666666656,
+              "mean_predicted_probability": 0.5536301173608813,
+              "empirical_accuracy": 0.45454545454545486
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 43,
+              "weight": 0.0716666666666666,
+              "mean_predicted_probability": 0.6470605933118497,
+              "empirical_accuracy": 0.534883720930233
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 55,
+              "weight": 0.09166666666666656,
+              "mean_predicted_probability": 0.7488496548706123,
+              "empirical_accuracy": 0.41818181818181854
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 69,
+              "weight": 0.11499999999999985,
+              "mean_predicted_probability": 0.8581327048026895,
+              "empirical_accuracy": 0.5652173913043481
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 367,
+              "weight": 0.6116666666666672,
+              "mean_predicted_probability": 0.9791020528353113,
+              "empirical_accuracy": 0.6893732970027223
+            }
+          ]
+        },
+        "mean_reported_confidence": 0.8072324597035125,
+        "mean_max_probability": 0.8714883064690133,
+        "complete_groups": 100,
+        "predictions_used": 600,
+        "coverage_complete_groups": 1.0
+      },
+      "order_sensitivity": {
+        "complete_groups": 100,
+        "flip_count": 56,
+        "flip_rate": 0.56,
+        "winner_disagreement_fraction_mean": 0.2713333333333333,
+        "pairwise_jsd_mean": 0.17423069340714326,
+        "pairwise_jsd_max": 0.9851027845721717,
+        "winner_frequency_by_displayed_position": {
+          "A": {
+            "count": 138,
+            "fraction": 0.2300000000000005
+          },
+          "B": {
+            "count": 214,
+            "fraction": 0.3566666666666662
+          },
+          "C": {
+            "count": 248,
+            "fraction": 0.4133333333333323
+          }
+        },
+        "mean_probability_old_label_by_position": {
+          "A": {
+            "count": 200,
+            "weight": 0.3333333333333331,
+            "mean_probability": 0.4383099469560625
+          },
+          "B": {
+            "count": 200,
+            "weight": 0.3333333333333331,
+            "mean_probability": 0.636947580059734
+          },
+          "C": {
+            "count": 200,
+            "weight": 0.3333333333333331,
+            "mean_probability": 0.7047918050465963
+          }
+        }
+      }
+    },
+    "alphanli": {
+      "counts": {
+        "selected_items": 100,
+        "planned_jobs": 200,
+        "valid_predictions": 200,
+        "invalid_predictions": 0,
+        "missing_predictions": 0,
+        "http_failures": 0,
+        "invalid_responses": 0,
+        "failure_rate": 0.0,
+        "complete_groups": 100,
+        "incomplete_groups": 0,
+        "coverage_complete_groups": 1.0,
+        "valid_job_coverage": 1.0,
+        "human_tie_items": 0,
+        "prediction_ties": 0,
+        "validation_results": {
+          "ok": 200
+        }
+      },
+      "canonical": {
+        "sample_count": 100,
+        "sample_weight": 100.0,
+        "accuracy_old_label": 0.79,
+        "accuracy_majority_label": 0.81,
+        "accuracy_majority_label_non_tied": 0.81,
+        "brier_old_label": 0.32825841293386027,
+        "nll_old_label": 0.8106094589933249,
+        "jsd_label_dist_mean": 0.09817422773607648,
+        "jsd_label_dist_max": 0.8776443600242521,
+        "ece": {
+          "value": 0.1369803973919636,
+          "bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 5,
+              "weight": 5.0,
+              "mean_predicted_probability": 0.5731122438400864,
+              "empirical_accuracy": 0.2
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 7,
+              "weight": 7.0,
+              "mean_predicted_probability": 0.6480608020807301,
+              "empirical_accuracy": 0.7142857142857143
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 8,
+              "weight": 8.0,
+              "mean_predicted_probability": 0.7535489095929392,
+              "empirical_accuracy": 0.75
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 4,
+              "weight": 4.0,
+              "mean_predicted_probability": 0.8505602076057238,
+              "empirical_accuracy": 0.5
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 76,
+              "weight": 76.0,
+              "mean_predicted_probability": 0.9860298950972978,
+              "empirical_accuracy": 0.8552631578947368
+            }
+          ]
+        },
+        "mean_reported_confidence": 0.8354178193665324,
+        "mean_max_probability": 0.9177089096832657,
+        "selected_items": 100,
+        "evaluated_items": 100,
+        "coverage": 1.0
+      },
+      "mean_probability_argmax": {
+        "sample_count": 100,
+        "sample_weight": 100.0,
+        "accuracy_old_label": 0.83,
+        "accuracy_majority_label": 0.81,
+        "accuracy_majority_label_non_tied": 0.81,
+        "brier_old_label": 0.24173245979014663,
+        "nll_old_label": 0.40270988993590073,
+        "jsd_label_dist_mean": 0.06839815371923014,
+        "jsd_label_dist_max": 0.5638464560432582,
+        "ece": {
+          "value": 0.043912480071662006,
+          "bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 15,
+              "weight": 15.0,
+              "mean_predicted_probability": 0.5424577561293347,
+              "empirical_accuracy": 0.5333333333333333
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 7,
+              "weight": 7.0,
+              "mean_predicted_probability": 0.6602030616460896,
+              "empirical_accuracy": 0.7142857142857143
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 9,
+              "weight": 9.0,
+              "mean_predicted_probability": 0.7554200264059164,
+              "empirical_accuracy": 0.7777777777777778
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 9,
+              "weight": 9.0,
+              "mean_predicted_probability": 0.8521986403727587,
+              "empirical_accuracy": 0.6666666666666666
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 60,
+              "weight": 60.0,
+              "mean_predicted_probability": 0.9834132595174537,
+              "empirical_accuracy": 0.95
+            }
+          ]
+        },
+        "mean_reported_confidence": null,
+        "mean_max_probability": 0.8623165134551793,
+        "complete_groups": 100,
+        "tie_count": 0,
+        "coverage_complete_groups": 1.0
+      },
+      "latency_ms": {
+        "successful_predictions": 200,
+        "p50": 293.61356850131415,
+        "p95": 322.6600297537516,
+        "p99": 334.22132786414295
+      },
+      "tokens": {
+        "input_tokens": 22456,
+        "output_tokens": 200,
+        "total_tokens": 22656,
+        "predictions_with_usage": 200
+      },
+      "wall_time_seconds": 425.1959445476532,
+      "all_orders": {
+        "sample_count": 200,
+        "sample_weight": 1.0,
+        "accuracy_old_label": 0.8050000000000006,
+        "accuracy_majority_label": 0.8050000000000006,
+        "accuracy_majority_label_non_tied": 0.805,
+        "brier_old_label": 0.30777080590494477,
+        "nll_old_label": 0.6951013106393343,
+        "jsd_label_dist_mean": 0.10285044045994646,
+        "jsd_label_dist_max": 0.8776443600242521,
+        "ece": {
+          "value": 0.11481209835890323,
+          "bins": [
+            {
+              "lower": 0.0,
+              "upper": 0.1,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.1,
+              "upper": 0.2,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.2,
+              "upper": 0.3,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.3,
+              "upper": 0.4,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.4,
+              "upper": 0.5,
+              "count": 0,
+              "weight": 0.0,
+              "mean_predicted_probability": null,
+              "empirical_accuracy": null
+            },
+            {
+              "lower": 0.5,
+              "upper": 0.6,
+              "count": 8,
+              "weight": 0.04,
+              "mean_predicted_probability": 0.5644747405790863,
+              "empirical_accuracy": 0.5
+            },
+            {
+              "lower": 0.6,
+              "upper": 0.7,
+              "count": 15,
+              "weight": 0.075,
+              "mean_predicted_probability": 0.639150840100583,
+              "empirical_accuracy": 0.5333333333333333
+            },
+            {
+              "lower": 0.7,
+              "upper": 0.8,
+              "count": 12,
+              "weight": 0.05999999999999999,
+              "mean_predicted_probability": 0.7542140771194757,
+              "empirical_accuracy": 0.7500000000000001
+            },
+            {
+              "lower": 0.8,
+              "upper": 0.9,
+              "count": 12,
+              "weight": 0.05999999999999999,
+              "mean_predicted_probability": 0.8504893684205094,
+              "empirical_accuracy": 0.5000000000000001
+            },
+            {
+              "lower": 0.9,
+              "upper": 1.0,
+              "count": 153,
+              "weight": 0.7650000000000006,
+              "mean_predicted_probability": 0.9843327960729371,
+              "empirical_accuracy": 0.8758169934640523
+            }
+          ]
+        },
+        "mean_reported_confidence": 0.8396241967178051,
+        "mean_max_probability": 0.9198120983589035,
+        "complete_groups": 100,
+        "predictions_used": 200,
+        "coverage_complete_groups": 1.0
+      },
+      "order_sensitivity": {
+        "complete_groups": 100,
+        "flip_count": 19,
+        "flip_rate": 0.19,
+        "winner_disagreement_fraction_mean": 0.19,
+        "pairwise_jsd_mean": 0.13526800055310323,
+        "pairwise_jsd_max": 0.947852907807915,
+        "winner_frequency_by_displayed_position": {
+          "A": {
+            "count": 89,
+            "fraction": 0.4450000000000003
+          },
+          "B": {
+            "count": 111,
+            "fraction": 0.5550000000000004
+          }
+        },
+        "mean_probability_old_label_by_position": {
+          "A": {
+            "count": 100,
+            "weight": 0.5000000000000003,
+            "mean_probability": 0.7329618994233795
+          },
+          "B": {
+            "count": 100,
+            "weight": 0.5000000000000003,
+            "mean_probability": 0.8452084602707408
+          }
+        }
+      }
+    }
+  },
+  "overall": {
+    "counts": {
+      "selected_items": 300,
+      "planned_jobs": 1400,
+      "valid_predictions": 1400,
+      "invalid_predictions": 0,
+      "missing_predictions": 0,
+      "http_failures": 0,
+      "invalid_responses": 0,
+      "failure_rate": 0.0,
+      "complete_groups": 300,
+      "incomplete_groups": 0,
+      "coverage_complete_groups": 1.0,
+      "valid_job_coverage": 1.0,
+      "human_tie_items": 1,
+      "prediction_ties": 0,
+      "validation_results": {
+        "ok": 1400
+      }
+    },
+    "canonical": {
+      "sample_count": 300,
+      "sample_weight": 300.0,
+      "accuracy_old_label": 0.6733333333333333,
+      "accuracy_majority_label": 0.7233333333333334,
+      "accuracy_majority_label_non_tied": 0.725752508361204,
+      "brier_old_label": 0.5062047374642041,
+      "nll_old_label": 1.2539591217388117,
+      "jsd_label_dist_mean": 0.1292745240637805,
+      "jsd_label_dist_max": 0.8776443600242521,
+      "ece": {
+        "value": 0.20653129947493626,
+        "bins": [
+          {
+            "lower": 0.0,
+            "upper": 0.1,
+            "count": 0,
+            "weight": 0.0,
+            "mean_predicted_probability": null,
+            "empirical_accuracy": null
+          },
+          {
+            "lower": 0.1,
+            "upper": 0.2,
+            "count": 0,
+            "weight": 0.0,
+            "mean_predicted_probability": null,
+            "empirical_accuracy": null
+          },
+          {
+            "lower": 0.2,
+            "upper": 0.3,
+            "count": 0,
+            "weight": 0.0,
+            "mean_predicted_probability": null,
+            "empirical_accuracy": null
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "count": 0,
+            "weight": 0.0,
+            "mean_predicted_probability": null,
+            "empirical_accuracy": null
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "count": 2,
+            "weight": 2.0,
+            "mean_predicted_probability": 0.4672988358255812,
+            "empirical_accuracy": 0.5
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "count": 20,
+            "weight": 20.0,
+            "mean_predicted_probability": 0.5495598158637498,
+            "empirical_accuracy": 0.3
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "count": 30,
+            "weight": 30.0,
+            "mean_predicted_probability": 0.6418770822997414,
+            "empirical_accuracy": 0.5333333333333333
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.8,
+            "count": 32,
+            "weight": 32.0,
+            "mean_predicted_probability": 0.7481598409479431,
+            "empirical_accuracy": 0.5
+          },
+          {
+            "lower": 0.8,
+            "upper": 0.9,
+            "count": 27,
+            "weight": 27.0,
+            "mean_predicted_probability": 0.8559803411871719,
+            "empirical_accuracy": 0.6296296296296297
+          },
+          {
+            "lower": 0.9,
+            "upper": 1.0,
+            "count": 189,
+            "weight": 189.0,
+            "mean_predicted_probability": 0.981978278335857,
+            "empirical_accuracy": 0.7724867724867724
+          }
+        ]
+      },
+      "mean_reported_confidence": 0.8054277442094602,
+      "mean_max_probability": 0.8794286172859443,
+      "selected_items": 300,
+      "evaluated_items": 300,
+      "coverage": 1.0
+    },
+    "mean_probability_argmax": {
+      "sample_count": 300,
+      "sample_weight": 300.0,
+      "accuracy_old_label": 0.7,
+      "accuracy_majority_label": 0.7733333333333333,
+      "accuracy_majority_label_non_tied": 0.7759197324414716,
+      "brier_old_label": 0.46741877063160386,
+      "nll_old_label": 0.9344662120234879,
+      "jsd_label_dist_mean": 0.07948007659638257,
+      "jsd_label_dist_max": 0.5638464560432582,
+      "ece": {
+        "value": 0.15911641307764246,
+        "bins": [
+          {
+            "lower": 0.0,
+            "upper": 0.1,
+            "count": 0,
+            "weight": 0.0,
+            "mean_predicted_probability": null,
+            "empirical_accuracy": null
+          },
+          {
+            "lower": 0.1,
+            "upper": 0.2,
+            "count": 0,
+            "weight": 0.0,
+            "mean_predicted_probability": null,
+            "empirical_accuracy": null
+          },
+          {
+            "lower": 0.2,
+            "upper": 0.3,
+            "count": 0,
+            "weight": 0.0,
+            "mean_predicted_probability": null,
+            "empirical_accuracy": null
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "count": 0,
+            "weight": 0.0,
+            "mean_predicted_probability": null,
+            "empirical_accuracy": null
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "count": 9,
+            "weight": 9.0,
+            "mean_predicted_probability": 0.4710075329036625,
+            "empirical_accuracy": 0.5555555555555556
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "count": 31,
+            "weight": 31.0,
+            "mean_predicted_probability": 0.5445075684764427,
+            "empirical_accuracy": 0.6129032258064516
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "count": 31,
+            "weight": 31.0,
+            "mean_predicted_probability": 0.6591366787421237,
+            "empirical_accuracy": 0.5806451612903226
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.8,
+            "count": 36,
+            "weight": 36.0,
+            "mean_predicted_probability": 0.7532475407193253,
+            "empirical_accuracy": 0.5277777777777778
+          },
+          {
+            "lower": 0.8,
+            "upper": 0.9,
+            "count": 40,
+            "weight": 40.0,
+            "mean_predicted_probability": 0.8476712208808097,
+            "empirical_accuracy": 0.65
+          },
+          {
+            "lower": 0.9,
+            "upper": 1.0,
+            "count": 153,
+            "weight": 153.0,
+            "mean_predicted_probability": 0.9764492091507287,
+            "empirical_accuracy": 0.803921568627451
+          }
+        ]
+      },
+      "mean_reported_confidence": null,
+      "mean_max_probability": 0.8399084292036604,
+      "complete_groups": 300,
+      "tie_count": 0,
+      "coverage_complete_groups": 1.0
+    },
+    "latency_ms": {
+      "successful_predictions": 1400,
+      "p50": 309.76977399768657,
+      "p95": 322.5347656964004,
+      "p99": 333.0920294798125
+    },
+    "tokens": {
+      "input_tokens": 189520,
+      "output_tokens": 1400,
+      "total_tokens": 190920,
+      "predictions_with_usage": 1400
+    },
+    "wall_time_seconds": 426.40721464157104,
+    "all_orders": {
+      "sample_count": 1400,
+      "sample_weight": 1.0,
+      "accuracy_old_label": 0.6672222222222196,
+      "accuracy_majority_label": 0.7549999999999965,
+      "accuracy_majority_label_non_tied": 0.7575250836120436,
+      "brier_old_label": 0.5500077030095667,
+      "nll_old_label": 1.5216543181193294,
+      "jsd_label_dist_mean": 0.13390845256236883,
+      "jsd_label_dist_max": 0.8776443600242521,
+      "ece": {
+        "value": 0.2358384324359047,
+        "bins": [
+          {
+            "lower": 0.0,
+            "upper": 0.1,
+            "count": 0,
+            "weight": 0.0,
+            "mean_predicted_probability": null,
+            "empirical_accuracy": null
+          },
+          {
+            "lower": 0.1,
+            "upper": 0.2,
+            "count": 0,
+            "weight": 0.0,
+            "mean_predicted_probability": null,
+            "empirical_accuracy": null
+          },
+          {
+            "lower": 0.2,
+            "upper": 0.3,
+            "count": 0,
+            "weight": 0.0,
+            "mean_predicted_probability": null,
+            "empirical_accuracy": null
+          },
+          {
+            "lower": 0.3,
+            "upper": 0.4,
+            "count": 1,
+            "weight": 0.0005555555555555556,
+            "mean_predicted_probability": 0.3548791430871255,
+            "empirical_accuracy": 0.0
+          },
+          {
+            "lower": 0.4,
+            "upper": 0.5,
+            "count": 15,
+            "weight": 0.008333333333333333,
+            "mean_predicted_probability": 0.46580183417536275,
+            "empirical_accuracy": 0.6
+          },
+          {
+            "lower": 0.5,
+            "upper": 0.6,
+            "count": 92,
+            "weight": 0.05999999999999989,
+            "mean_predicted_probability": 0.5532638070238062,
+            "empirical_accuracy": 0.4074074074074082
+          },
+          {
+            "lower": 0.6,
+            "upper": 0.7,
+            "count": 95,
+            "weight": 0.06944444444444432,
+            "mean_predicted_probability": 0.6445748886837797,
+            "empirical_accuracy": 0.5040000000000008
+          },
+          {
+            "lower": 0.7,
+            "upper": 0.8,
+            "count": 108,
+            "weight": 0.07333333333333317,
+            "mean_predicted_probability": 0.7503132751937769,
+            "empirical_accuracy": 0.5151515151515162
+          },
+          {
+            "lower": 0.8,
+            "upper": 0.9,
+            "count": 135,
+            "weight": 0.08833333333333315,
+            "mean_predicted_probability": 0.856061483762811,
+            "empirical_accuracy": 0.5534591194968558
+          },
+          {
+            "lower": 0.9,
+            "upper": 1.0,
+            "count": 954,
+            "weight": 0.6999999999999965,
+            "mean_predicted_probability": 0.9830649573541784,
+            "empirical_accuracy": 0.7373015873015872
+          }
+        ]
+      },
+      "mean_reported_confidence": 0.8378713775680616,
+      "mean_max_probability": 0.9008240185610463,
+      "complete_groups": 300,
+      "predictions_used": 1400,
+      "coverage_complete_groups": 1.0
+    },
+    "order_sensitivity": {
+      "complete_groups": 300,
+      "flip_count": 108,
+      "flip_rate": 0.36,
+      "winner_disagreement_fraction_mean": 0.20155555555555557,
+      "pairwise_jsd_mean": 0.1306843091054933,
+      "pairwise_jsd_max": 0.9851027845721717,
+      "winner_frequency_by_displayed_position": {
+        "A": {
+          "count": 423,
+          "fraction": 0.33388888888888907
+        },
+        "B": {
+          "count": 529,
+          "fraction": 0.41722222222222155
+        },
+        "C": {
+          "count": 448,
+          "fraction": 0.2488888888888899
+        }
+      },
+      "mean_probability_old_label_by_position": {
+        "A": {
+          "count": 500,
+          "weight": 0.3888888888888885,
+          "mean_probability": 0.5983950368846038
+        },
+        "B": {
+          "count": 500,
+          "weight": 0.3888888888888885,
+          "mean_probability": 0.7164089195936929
+        },
+        "C": {
+          "count": 400,
+          "weight": 0.22222222222222307,
+          "mean_probability": 0.6450336897658417
+        }
+      }
+    }
+  },
+  "repeat_overlap": {
+    "item_count": 30,
+    "subsets": {
+      "snli": {
+        "complete_groups": 10,
+        "flip_count": 2,
+        "flip_rate": 0.2,
+        "winner_disagreement_fraction_mean": 0.08666666666666667,
+        "pairwise_jsd_mean": 0.04420299305363336,
+        "pairwise_jsd_max": 0.45568336134283854,
+        "winner_frequency_by_displayed_position": {
+          "A": {
+            "count": 20,
+            "fraction": 0.3333333333333333
+          },
+          "B": {
+            "count": 19,
+            "fraction": 0.31666666666666665
+          },
+          "C": {
+            "count": 21,
+            "fraction": 0.35
+          }
+        },
+        "mean_probability_old_label_by_position": {
+          "A": {
+            "count": 20,
+            "weight": 0.3333333333333333,
+            "mean_probability": 0.4803868883575941
+          },
+          "B": {
+            "count": 20,
+            "weight": 0.3333333333333333,
+            "mean_probability": 0.47725093835370697
+          },
+          "C": {
+            "count": 20,
+            "weight": 0.3333333333333333,
+            "mean_probability": 0.46703654090717855
+          }
+        }
+      },
+      "mnli_m": {
+        "complete_groups": 10,
+        "flip_count": 5,
+        "flip_rate": 0.5,
+        "winner_disagreement_fraction_mean": 0.26,
+        "pairwise_jsd_mean": 0.15830285276239014,
+        "pairwise_jsd_max": 0.828511274167657,
+        "winner_frequency_by_displayed_position": {
+          "A": {
+            "count": 14,
+            "fraction": 0.2333333333333333
+          },
+          "B": {
+            "count": 20,
+            "fraction": 0.3333333333333333
+          },
+          "C": {
+            "count": 26,
+            "fraction": 0.4333333333333333
+          }
+        },
+        "mean_probability_old_label_by_position": {
+          "A": {
+            "count": 20,
+            "weight": 0.3333333333333333,
+            "mean_probability": 0.5146811625688041
+          },
+          "B": {
+            "count": 20,
+            "weight": 0.3333333333333333,
+            "mean_probability": 0.6744061038896255
+          },
+          "C": {
+            "count": 20,
+            "weight": 0.3333333333333333,
+            "mean_probability": 0.7808783372156922
+          }
+        }
+      },
+      "alphanli": {
+        "complete_groups": 10,
+        "flip_count": 2,
+        "flip_rate": 0.2,
+        "winner_disagreement_fraction_mean": 0.2,
+        "pairwise_jsd_mean": 0.09801086644393608,
+        "pairwise_jsd_max": 0.3378494934912886,
+        "winner_frequency_by_displayed_position": {
+          "A": {
+            "count": 12,
+            "fraction": 0.6
+          },
+          "B": {
+            "count": 8,
+            "fraction": 0.39999999999999997
+          }
+        },
+        "mean_probability_old_label_by_position": {
+          "A": {
+            "count": 10,
+            "weight": 0.49999999999999994,
+            "mean_probability": 0.8897697496253588
+          },
+          "B": {
+            "count": 10,
+            "weight": 0.49999999999999994,
+            "mean_probability": 0.7465607360342249
+          }
+        }
+      }
+    },
+    "overall": {
+      "complete_groups": 30,
+      "flip_count": 9,
+      "flip_rate": 0.3,
+      "winner_disagreement_fraction_mean": 0.18222222222222223,
+      "pairwise_jsd_mean": 0.10017223741998653,
+      "pairwise_jsd_max": 0.828511274167657,
+      "winner_frequency_by_displayed_position": {
+        "A": {
+          "count": 46,
+          "fraction": 0.3888888888888889
+        },
+        "B": {
+          "count": 47,
+          "fraction": 0.35000000000000003
+        },
+        "C": {
+          "count": 47,
+          "fraction": 0.2611111111111112
+        }
+      },
+      "mean_probability_old_label_by_position": {
+        "A": {
+          "count": 50,
+          "weight": 0.38888888888888895,
+          "mean_probability": 0.6656350501041245
+        },
+        "B": {
+          "count": 50,
+          "weight": 0.38888888888888895,
+          "mean_probability": 0.6489994703699054
+        },
+        "C": {
+          "count": 40,
+          "weight": 0.2222222222222223,
+          "mean_probability": 0.6239574390614352
+        }
+      }
+    }
+  }
+}
