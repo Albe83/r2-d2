@@ -1,0 +1,29 @@
+{
+  "model": "qwen4-35b",
+  "state": "The production Kubernetes cluster is unreachable.",
+  "questions": {
+    "routing": {
+      "type": "choice",
+      "instructions": "Which team should handle the incident?",
+      "criteria": {
+        "sre": "Infrastructure and reliability",
+        "developer": "Application development",
+        "helpdesk": "End user support"
+      }
+    },
+    "urgent": {
+      "type": "noul",
+      "instructions": "Does the incident require immediate attention?"
+    },
+    "severity": {
+      "type": "score",
+      "instructions": "Rate the severity of the incident.",
+      "criteria": [
+        "Low",
+        "Medium",
+        "High",
+        "Critical"
+      ]
+    }
+  }
+}

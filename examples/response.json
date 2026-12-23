@@ -1,0 +1,40 @@
+{
+  "model": "qwen4-35b",
+  "answers": {
+    "routing": {
+      "type": "choice",
+      "choice": "sre",
+      "probabilities": {
+        "sre": 0.94,
+        "developer": 0.02,
+        "helpdesk": 0.04
+      },
+      "confidence": 0.91
+    },
+    "urgent": {
+      "type": "noul",
+      "noul": 0.98
+    },
+    "severity": {
+      "type": "score",
+      "score": 2.69,
+      "legend": {
+        "0": "Low",
+        "1": "Medium",
+        "2": "High",
+        "3": "Critical"
+      },
+      "probabilities": {
+        "0": 0.01,
+        "1": 0.04,
+        "2": 0.2,
+        "3": 0.75
+      },
+      "confidence": 0.6666666666666666
+    }
+  },
+  "usage": {
+    "input_tokens": 254,
+    "output_tokens": 3
+  }
+}

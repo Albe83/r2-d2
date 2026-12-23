@@ -1,0 +1,32 @@
+{
+  "routing": {
+    "sampled": "B",
+    "probabilities": {
+      "A": 0.94,
+      "B": 0.02,
+      "C": 0.04
+    },
+    "input_tokens": 87,
+    "output_tokens": 1
+  },
+  "urgent": {
+    "sampled": "A",
+    "probabilities": {
+      "A": 0.98,
+      "B": 0.02
+    },
+    "input_tokens": 76,
+    "output_tokens": 1
+  },
+  "severity": {
+    "sampled": "D",
+    "probabilities": {
+      "A": 0.01,
+      "B": 0.04,
+      "C": 0.2,
+      "D": 0.75
+    },
+    "input_tokens": 91,
+    "output_tokens": 1
+  }
+}
