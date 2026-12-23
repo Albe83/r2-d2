@@ -63,13 +63,13 @@ In a second terminal, check readiness and replay a single question.
 ```sh
 curl -fsS http://127.0.0.1:8081/health
 .venv/bin/python tests/llama_mock.py --print-request incident/routing |
-  curl -fsS -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8081/completion
+  curl -fsS -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8081/v1/chat/completions
 ```
 
-The mock uses the [native probe](../api/llama-cpp.yaml) and the existing observation files. It builds an independent index of the exact user messages expected from [prompt.rs](../src/prompt.rs). Send the plain message ending in `Answer:` without a chat template or trailing newline. The case name is a CLI convenience. The HTTP client sends no test ID.
+The mock uses the [chat probe](../api/llama-cpp.yaml) and the existing observation files. It builds an independent index of the exact user messages expected from [prompt.rs](../src/prompt.rs). Send the message as the single `user` message content ending in `Answer:`, without a chat template or trailing newline. The case name is a CLI convenience. The HTTP client sends no test ID.
 
-- The 11 cases contain 15 distinct prompts. Requests are repeatable in any order. Unknown prompts, incorrect grammars and mismatched candidate counts return 422.
-- Expect one entry in `completion_probabilities`. Read `top_probs` by token. For `incident/routing`, the sampled content is B but the highest probability belongs to A. Candidate order is A, C, B.
+- The 11 cases contain 15 distinct prompts. Requests are repeatable in any order. Unknown prompts, incorrect grammars and mismatched `top_logprobs` budgets return 422.
+- Expect one choice with `message.content` and `logprobs.content[0].top_logprobs`. Read candidates by token. For `incident/routing`, the sampled content is B but the highest log probability belongs to A. Candidate order is A, C, B.
 - The mock has no model, tokenizer or cache. Token counts are synthetic. Confirm the final wire format and model-specific chat template with a live server during end-to-end testing.
 
 Run the standalone mock checks on an ephemeral port. No manual server startup is required.

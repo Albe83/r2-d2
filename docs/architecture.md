@@ -12,7 +12,7 @@ One Cargo package builds one executable named `r2d2`. This is the design for the
 | `src/systemone.rs` | Describe the input and output JSON directly with Serde. Check the text profile and criteria counts. | `Request`, `Question`, `Response`, `Answer`, `Usage` |
 | `src/decision.rs` | Run one question at a time, accumulate usage and assemble the response. Keep the arithmetic in a separate pure function. | `decide`, private `evaluate` |
 | `src/prompt.rs` | Assign letters once and render the question with the shared state. | `build`, `Label` |
-| `src/llama.rs` | Own the outbound HTTP pool, grammar, configured sampler/model/reasoning settings and backend JSON. Use the native completion route or the chat route from the endpoint path. Extract a complete label distribution and token counts. | `LlamaClient`, `Observation` |
+| `src/llama.rs` | Own the outbound HTTP pool, grammar, configured sampler/model/reasoning settings and chat completions JSON. Read label logprobs, retry with a larger budget if labels are missing, and extract a complete label distribution and token counts. | `LlamaClient`, `Observation` |
 
 The HTTP handler and the decision loop share the same System One types. Keeping those types in their own module lets the prompt builder use a question without importing Axum. Backend request and response types remain private to `llama.rs`.
 
@@ -53,7 +53,7 @@ The three questions produce three sequential backend calls. Independent requests
 
 The label table is the only association between a model token and a semantic key. Build it once. Keep score descriptions in the original question for the legend. Preserve choice order during JSON decoding. A sorted map would change the label assignment in [choice-first](../tests/cases/choice-first.json).
 
-Before evaluation the client must account for each expected letter exactly once. Missing candidates cannot be interpreted as zero probability. The [readout experiment](llama-cpp.md) must confirm the native endpoint and counter semantics. That choice stays inside the client.
+Before evaluation the client must account for each expected letter exactly once. Missing candidates cannot be interpreted as zero probability. The [readout experiment](llama-cpp.md) must confirm the chat endpoint, logprob format and counter semantics. That choice stays inside the client.
 
 ## First implementation checkpoints
 

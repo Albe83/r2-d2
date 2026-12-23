@@ -75,7 +75,7 @@ mod tests {
         let socket = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let url = format!("http://{}/v1/systemone", socket.local_addr().unwrap());
         let backend = LlamaClient::new(crate::config::LlamaConfig {
-            url: "http://127.0.0.1:1/completion".parse().unwrap(),
+            url: "http://127.0.0.1:1/v1/chat/completions".parse().unwrap(),
             timeout: std::time::Duration::from_secs(30),
             model: crate::config::DEFAULT_LLAMA_MODEL.into(),
             reasoning_effort: crate::config::ReasoningEffort::None,

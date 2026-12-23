@@ -3,7 +3,7 @@
 import argparse
 import json
 from string import ascii_uppercase
-from math import isclose
+from math import exp, isclose
 from pathlib import Path
 
 import yaml
@@ -69,6 +69,10 @@ def compare(actual, expected, path):
         assert isinstance(actual, dict) and actual.keys() == expected.keys(), path
         for key, value in expected.items():
             compare(actual[key], value, f"{path}.{key}")
+    elif isinstance(expected, list):
+        assert isinstance(actual, list) and len(actual) == len(expected), path
+        for index, (actual_item, expected_item) in enumerate(zip(actual, expected)):
+            compare(actual_item, expected_item, f"{path}[{index}]")
     elif isinstance(expected, (float, int)):
         assert isclose(actual, expected, abs_tol=1e-6, rel_tol=0), path
     else:
@@ -88,7 +92,7 @@ def cases(request, response):
 
 def check(actual_dir):
     (request, request_schema), (response, response_schema) = contract("systemone.yaml", "/v1/systemone")
-    (probe, _), (readout, _) = contract("llama-cpp.yaml", "/completion")
+    (_, _), (readout, _) = contract("llama-cpp.yaml", "/v1/chat/completions")
     count = 0
     for name, body, observed, expected in cases(request, response):
         print(f"Checking {name}")
@@ -96,9 +100,13 @@ def check(actual_dir):
         response_schema.validate(expected)
         check_case(body, observed, expected)
         if name == "incident":
-            candidates = readout["completion_probabilities"][0]["top_probs"]
-            assert len(candidates) == probe["n_probs"]
-            assert {c["token"]: c["prob"] for c in candidates} == observed["routing"]["probabilities"]
+            content = readout["choices"][0]["logprobs"]["content"][0]
+            candidates = content["top_logprobs"]
+            assert content["token"] == observed["routing"]["sampled"]
+            assert len(candidates) == len(observed["routing"]["probabilities"])
+            probabilities = {c["token"]: exp(c["logprob"]) for c in candidates}
+            for token, probability in observed["routing"]["probabilities"].items():
+                assert isclose(probabilities[token], probability, abs_tol=1e-6)
         if actual_dir is not None:
             actual = read(actual_dir / f"{name}.json")
             response_schema.validate(actual)

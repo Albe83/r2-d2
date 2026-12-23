@@ -1,7 +1,8 @@
-"""Local fixture server for R2D2's draft native llama.cpp /completion contract."""
+"""Local fixture server for R2D2's llama.cpp chat completions contract."""
 
 import argparse
 import json
+import math
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from string import ascii_uppercase
 
@@ -22,22 +23,44 @@ def render(state, question):
             f"Question:\n{question['instructions']}\n\nOptions:\n{lines}\n\nAnswer:")
 
 
+def log_probability(probability):
+    if probability <= 0:
+        return -1_000_000_000.0
+    return math.log(probability)
+
+
 def readout(observation):
     # Return candidates by probability, independently of label and sampled order.
     ranked = sorted(observation["probabilities"].items(), key=lambda item: -item[1])
+    sampled = observation["sampled"]
     return {
-        "content": observation["sampled"],
-        "tokens_evaluated": observation["input_tokens"],
-        "tokens_predicted": observation["output_tokens"],
-        "completion_probabilities": [
-            {"top_probs": [{"token": token, "prob": p} for token, p in ranked]}
+        "choices": [
+            {
+                "message": {"role": "assistant", "content": sampled},
+                "logprobs": {
+                    "content": [
+                        {
+                            "token": sampled,
+                            "logprob": log_probability(observation["probabilities"][sampled]),
+                            "top_logprobs": [
+                                {"token": token, "logprob": log_probability(probability)}
+                                for token, probability in ranked
+                            ],
+                        }
+                    ]
+                },
+            }
         ],
+        "usage": {
+            "prompt_tokens": observation["input_tokens"],
+            "completion_tokens": observation["output_tokens"],
+        },
     }
 
 
 def fixtures():
     (request, _), (response, _) = contract("systemone.yaml", "/v1/systemone")
-    (probe, schema), (_, output) = contract("llama-cpp.yaml", "/completion")
+    (probe, schema), (_, output) = contract("llama-cpp.yaml", "/v1/chat/completions")
     records = {}
     for case, body, observations, _ in cases(request, response):
         for key, question in body["questions"].items():
@@ -47,7 +70,13 @@ def fixtures():
             observation = observations[key]
             count = len(observation["probabilities"])
             grammar = f"root ::= [{ascii_uppercase[:count]}]"
-            expected = dict(probe, prompt=prompt, grammar=grammar, n_probs=count)
+            top_logprobs = max(100, 20 * count)
+            expected = dict(
+                probe,
+                messages=[{"role": "user", "content": prompt}],
+                grammar=grammar,
+                top_logprobs=top_logprobs,
+            )
             reply = readout(observation)
             schema.validate(expected)
             output.validate(reply)
@@ -71,7 +100,7 @@ def handler(schema, records):
             self.reply(404, {"error": "Unknown route"})
 
         def do_POST(self):
-            if self.path != "/completion":
+            if self.path != "/v1/chat/completions":
                 return self.reply(404, {"error": "Unknown route"})
             if self.headers.get_content_type() != "application/json":
                 return self.reply(415, {"error": "Expected application/json"})
@@ -86,11 +115,12 @@ def handler(schema, records):
             error = next(schema.iter_errors(body), None)
             if error:
                 return self.reply(422, {"error": error.message, "path": error.json_path})
-            record = records.get(body["prompt"])
+            prompt = body["messages"][0]["content"]
+            record = records.get(prompt)
             if record is None:
                 return self.reply(422, {"error": "No fixture matches this prompt"})
             name, expected, reply = record
-            for field in ("grammar", "n_probs"):
+            for field in ("grammar", "top_logprobs"):
                 if body[field] != expected[field]:
                     return self.reply(422, {"error": f"Expected {field} = {expected[field]}"})
             self.log_message("fixture %s", name)

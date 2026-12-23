@@ -16,7 +16,7 @@ const SCHEMA: &str = include_str!("../config.schema.json");
 const DEFAULT_CONFIG_FILE: &str = "r2d2.yaml";
 
 pub(crate) const DEFAULT_LISTEN: &str = "127.0.0.1:8080";
-pub(crate) const DEFAULT_LLAMA_URL: &str = "http://127.0.0.1:8081/completion";
+pub(crate) const DEFAULT_LLAMA_URL: &str = "http://127.0.0.1:8081/v1/chat/completions";
 pub(crate) const DEFAULT_LLAMA_TIMEOUT_SECS: u64 = 30;
 pub(crate) const DEFAULT_LLAMA_MODEL: &str = "r2d2";
 pub(crate) const DEFAULT_TEMPERATURE: f64 = 1.0;
@@ -295,6 +295,11 @@ fn resolve(cli: &Cli, env: &EnvValues, cwd: &Path) -> Result<Config, ConfigError
     if url.scheme() != "http" || url.host().is_none() {
         return Err(ConfigError(
             "llama.url must be an HTTP endpoint with a host".into(),
+        ));
+    }
+    if !url.path().ends_with("/chat/completions") {
+        return Err(ConfigError(
+            "llama.url must point to a /chat/completions endpoint".into(),
         ));
     }
 
@@ -631,11 +636,15 @@ mod tests {
         let dir = TempDir::new();
         dir.write(
             "r2d2.yaml",
-            &file_yaml("127.0.0.1:1001", "http://127.0.0.1:1002/completion", 5),
+            &file_yaml(
+                "127.0.0.1:1001",
+                "http://127.0.0.1:1002/v1/chat/completions",
+                5,
+            ),
         );
         let mut env = env();
         env.server_listen = Some("127.0.0.1:2001".into());
-        env.llama_url = Some("http://127.0.0.1:2002/completion".into());
+        env.llama_url = Some("http://127.0.0.1:2002/v1/chat/completions".into());
         env.llama_timeout = Some("7".into());
         let mut cli = cli();
         cli.server_listen = Some("127.0.0.1:3001".into());
@@ -645,7 +654,7 @@ mod tests {
         assert_eq!(config.server.listen, "127.0.0.1:3001");
         assert_eq!(
             config.llama.url.as_str(),
-            "http://127.0.0.1:2002/completion"
+            "http://127.0.0.1:2002/v1/chat/completions"
         );
         assert_eq!(config.llama.timeout, Duration::from_secs(9));
     }
@@ -655,16 +664,20 @@ mod tests {
         let dir = TempDir::new();
         dir.write(
             "r2d2.yaml",
-            &file_yaml("127.0.0.1:1001", "http://127.0.0.1:1002/completion", 5),
+            &file_yaml(
+                "127.0.0.1:1001",
+                "http://127.0.0.1:1002/v1/chat/completions",
+                5,
+            ),
         );
         let mut cli = cli();
-        cli.llama_url = Some("http://127.0.0.1:3002/completion".into());
+        cli.llama_url = Some("http://127.0.0.1:3002/v1/chat/completions".into());
 
         let config = resolve(&cli, &env(), &dir.0).unwrap();
         assert_eq!(config.server.listen, "127.0.0.1:1001");
         assert_eq!(
             config.llama.url.as_str(),
-            "http://127.0.0.1:3002/completion"
+            "http://127.0.0.1:3002/v1/chat/completions"
         );
         assert_eq!(config.llama.timeout, Duration::from_secs(5));
     }
@@ -674,15 +687,27 @@ mod tests {
         let dir = TempDir::new();
         dir.write(
             "r2d2.yaml",
-            &file_yaml("127.0.0.1:1001", "http://127.0.0.1:1002/completion", 5),
+            &file_yaml(
+                "127.0.0.1:1001",
+                "http://127.0.0.1:1002/v1/chat/completions",
+                5,
+            ),
         );
         let env_file = dir.write(
             "env.yaml",
-            &file_yaml("127.0.0.1:2001", "http://127.0.0.1:2002/completion", 6),
+            &file_yaml(
+                "127.0.0.1:2001",
+                "http://127.0.0.1:2002/v1/chat/completions",
+                6,
+            ),
         );
         let cli_file = dir.write(
             "cli.yaml",
-            &file_yaml("127.0.0.1:3001", "http://127.0.0.1:3002/completion", 7),
+            &file_yaml(
+                "127.0.0.1:3001",
+                "http://127.0.0.1:3002/v1/chat/completions",
+                7,
+            ),
         );
 
         let from_default = resolve(&cli(), &env(), &dir.0).unwrap();
@@ -719,8 +744,9 @@ mod tests {
             "llama:\n  timeout: 0\n",
             "llama:\n  timeout: -1\n",
             "llama:\n  timeout: \"30\"\n",
-            "llama:\n  url: ftp://127.0.0.1/completion\n",
+            "llama:\n  url: ftp://127.0.0.1/v1/chat/completions\n",
             "llama:\n  url: http://\n",
+            "llama:\n  url: http://127.0.0.1:8081/completion\n",
             "llama:\n  model: \"\"\n",
             "llama:\n  reasoning_effort: extreme\n",
             "llama:\n  sampling:\n    unknown: 1\n",
@@ -760,8 +786,16 @@ mod tests {
         assert!(resolve(&cli_zero, &env(), &dir.0).is_err());
 
         let mut bad_url = env();
-        bad_url.llama_url = Some("ftp://127.0.0.1/completion".into());
+        bad_url.llama_url = Some("ftp://127.0.0.1/v1/chat/completions".into());
         assert!(resolve(&cli(), &bad_url, &dir.0).is_err());
+
+        let mut wrong_path = env();
+        wrong_path.llama_url = Some("http://127.0.0.1:8081/completion".into());
+        assert!(resolve(&cli(), &wrong_path, &dir.0).is_err());
+
+        let mut wrong_path_cli = cli();
+        wrong_path_cli.llama_url = Some("http://127.0.0.1:8081/completion".into());
+        assert!(resolve(&wrong_path_cli, &env(), &dir.0).is_err());
     }
 
     #[test]
@@ -793,7 +827,7 @@ mod tests {
             "--server-listen",
             "127.0.0.1:9000",
             "--llama-url",
-            "http://127.0.0.1:9001/completion",
+            "http://127.0.0.1:9001/v1/chat/completions",
             "--llama-timeout",
             "12",
             "--llama-model",
@@ -816,7 +850,7 @@ mod tests {
         assert_eq!(parsed.server_listen.as_deref(), Some("127.0.0.1:9000"));
         assert_eq!(
             parsed.llama_url.as_deref(),
-            Some("http://127.0.0.1:9001/completion")
+            Some("http://127.0.0.1:9001/v1/chat/completions")
         );
         assert_eq!(parsed.llama_timeout, Some(12));
         assert_eq!(parsed.llama_model.as_deref(), Some("qwen4-35b"));

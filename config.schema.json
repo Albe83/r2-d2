@@ -25,8 +25,9 @@
       "properties": {
         "url": {
           "type": "string",
-          "pattern": "^http://[^/?#]+",
-          "description": "Full HTTP endpoint of the llama.cpp completion API, including its path. A path ending in /chat/completions selects the OpenAI-compatible chat route; otherwise the native /completion route is used."
+          "pattern": "^http://[^/?#]+(?:/[^/?#]+)*/chat/completions$",
+          "default": "http://127.0.0.1:8081/v1/chat/completions",
+          "description": "Full HTTP endpoint of the OpenAI-compatible llama.cpp chat completions API, including its path ending in /chat/completions."
         },
         "timeout": {
           "type": "integer",

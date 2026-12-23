@@ -11,7 +11,7 @@
 
 LiteLLM's [TypeSafe provider](https://github.com/BerriAI/litellm/blob/main/litellm/llms/typesafe/decisions/transformation.py) delegates serialization to [ir_to_systemone_request](https://github.com/BerriAI/litellm/blob/main/litellm/llms/base_llm/decisions/transformation.py). Its [types](https://github.com/BerriAI/litellm/blob/main/litellm/types/decisions.py) also allow structured state, optional instructions, custom binary criteria and larger choice sets. Keep client requests within the table above. Verify the actual forwarded body on the deployed version. The HTTP handler uses 400 for malformed JSON, 413 for oversized bodies, 415 for unsupported media types and 422 for invalid request structure or bounds. R2D2 returns 502 for failed backend calls or invalid distributions and 504 for timeouts. Each error returns a JSON object with an error string.
 
-[llama-cpp.yaml](llama-cpp.yaml) describes the native probe in the [readout experiment](../docs/llama-cpp.md). The inline prompt is a placeholder and the response is synthetic. Extra backend fields are allowed. Match candidates by token. Confirm the full label set, probability mass and token counts on a real capture. Compare with the chat route before settling on the client implementation.
+[llama-cpp.yaml](llama-cpp.yaml) describes the `/v1/chat/completions` readout contract used by R2D2 in the [readout experiment](../docs/llama-cpp.md). The inline prompt is a placeholder and the response is synthetic. Extra backend fields are allowed. Match candidates by token. Confirm the full label set, probability mass and token counts on a real capture. The server applies the model chat template; R2D2 sends `reasoning_effort` and reads label logprobs.
 
 ## Run the contract checks from the repository root
 
@@ -21,4 +21,4 @@ python3 -m venv .venv
 .venv/bin/python tests/check_contracts.py
 ```
 
-This offline check uses the example files and the native probe's embedded examples. Python is only needed for this development check. The service runs in Rust.
+This offline check uses the example files and the chat probe's embedded examples. Python is only needed for this development check. The service runs in Rust.
