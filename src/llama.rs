@@ -344,7 +344,7 @@ mod tests {
                 question,
             );
             let (new_text, new_labels) = crate::prompt::build(
-                crate::prompt::PromptProfile::PromptV1,
+                crate::prompt::PromptProfile::ColeV1,
                 &request.state,
                 question,
             );

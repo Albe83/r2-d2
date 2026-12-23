@@ -6,7 +6,9 @@ model `qwen4-35b`, seed `42`, `template_version=systemone-choice-v1`, quantizati
 `IQ3_XXS`, backend build `unknown`, and neutral sampling
 `{"temperature":1.0,"top_k":0,"top_p":1.0,"min_p":0.0,"repeat_penalty":1.0}`.
 
-The run manifest records the git SHA and dirty flag at capture time.
+The run manifest records the git SHA and dirty flag at capture time. Historical
+artifacts named `prompt-v1` use the message layout now named `cole-v1`; the
+rename did not change any rendered bytes.
 
 ## Available runs
 

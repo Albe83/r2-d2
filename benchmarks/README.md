@@ -104,8 +104,11 @@ Optional metadata flags for `run.py`:
   `plan.jsonl`; skips completed job IDs, appends only missing jobs)
 - `--backend-build`, `--quantization`, `--sampling` (JSON object); unknown values
   are recorded as `"unknown"`
-- `--prompt-profile` (`r2d2-v1` default or `prompt-v1`); recorded in the manifest
-  and must match when resuming
+- `--prompt-profile` (`r2d2-v1` default, `cole-v1`, `colibri-v1` or
+  `colibri-v2`); recorded in the manifest and must match when resuming
+- For #2 A/B runs, verify the profile actually selected by each running R2D2
+  instance before capturing; this flag only records metadata. Historical
+  artifacts named `prompt-v1` correspond to `cole-v1` with identical messages.
 
 Each job is written and flushed incrementally. Non-2xx responses, malformed JSON,
 timeouts, transport errors and validation failures are preserved in the raw
@@ -154,7 +157,7 @@ or uncertain intervals are flagged. It never sends requests.
 ```sh
 python3 benchmarks/compare.py \
   --a benchmarks/results/baseline-standard \
-  --b benchmarks/results/prompt-v1-standard \
+  --b benchmarks/results/cole-v1-standard \
   --output benchmarks/results/comparison-standard
 ```
 

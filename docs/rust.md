@@ -87,7 +87,9 @@ pub(crate) struct Label {
 }
 pub(crate) enum PromptProfile {
     R2d2V1,
-    PromptV1,
+    ColeV1,
+    ColibriV1,
+    ColibriV2,
 }
 pub(crate) fn build(profile: PromptProfile, state: &str, question: &Question) -> (String, Vec<Label>)
 

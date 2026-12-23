@@ -11,7 +11,7 @@ One Cargo package builds one executable named `r2d2`. This is the design for the
 | `src/http.rs` | Bind the single POST route. Decode the body with Axum, call the request loop and serialize its answer. | `router`, private `handle` |
 | `src/systemone.rs` | Describe the input and output JSON directly with Serde. Check the text profile and criteria counts. | `Request`, `Question`, `Response`, `Answer`, `Usage` |
 | `src/decision.rs` | Run one question at a time, accumulate usage and assemble the response. Keep the arithmetic in a separate pure function. | `decide`, private `evaluate` |
-| `src/prompt.rs` | Assign letters once and render the question with the shared state using the selected profile (`r2d2-v1` default or `prompt-v1`). | `build`, `Label`, `PromptProfile` |
+| `src/prompt.rs` | Assign letters once and render the question with the shared state using the selected profile (`r2d2-v1` default, `cole-v1`, `colibri-v1` or `colibri-v2`). | `build`, `Label`, `PromptProfile` |
 | `src/llama.rs` | Own the outbound HTTP pool, grammar, configured sampler/model/reasoning settings and chat completions JSON. Read label logprobs, retry with a larger budget if labels are missing, and extract a complete label distribution and token counts. | `LlamaClient`, `Observation` |
 
 The HTTP handler and the decision loop share the same System One types. Keeping those types in their own module lets the prompt builder use a question without importing Axum. Backend request and response types remain private to `llama.rs`.
@@ -29,7 +29,7 @@ flowchart TD
     L -.-> S["llama-server"]
 ```
 
-At startup, `main` passes the concrete client and selected prompt profile (`prompt.profile`, default `r2d2-v1`) into the Axum router as application state. Each handler gets a clone that shares the underlying Reqwest connection pool. A request owns its state text, questions, answers and counters. Each iteration owns its rendered prompt, label table and observation. Only the user-message text differs between `r2d2-v1` and `prompt-v1`; labels, scoring, grammar and other backend fields are identical.
+At startup, `main` passes the concrete client and selected prompt profile (`prompt.profile`, default `r2d2-v1`) into the Axum router as application state. Each handler gets a clone that shares the underlying Reqwest connection pool. A request owns its state text, questions, answers and counters. Each iteration owns its rendered prompt, label table and observation. Only the user-message text differs between `r2d2-v1`, `cole-v1`, `colibri-v1` and `colibri-v2`; labels, scoring, grammar and other backend fields are identical.
 
 ### One iteration with real fixture values
 

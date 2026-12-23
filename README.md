@@ -50,7 +50,7 @@ llama:
 | YAML | Environment | Argument | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `server.listen` | `R2D2_SERVER_LISTEN` | `--server-listen` | `127.0.0.1:8080` | Rust listener outside the container |
-| `prompt.profile` | `R2D2_PROMPT_PROFILE` | `--prompt-profile` | `r2d2-v1` | User-message rendering profile: `r2d2-v1` (control) or `prompt-v1` |
+| `prompt.profile` | `R2D2_PROMPT_PROFILE` | `--prompt-profile` | `r2d2-v1` | User-message rendering profile: `r2d2-v1` (control), `cole-v1`, `colibri-v1` or `colibri-v2` |
 | `llama.url` | `R2D2_LLAMA_URL` | `--llama-url` | `http://127.0.0.1:8081/v1/chat/completions` | Full HTTP endpoint ending in `/chat/completions` |
 | `llama.timeout` | `R2D2_LLAMA_TIMEOUT` | `--llama-timeout` | `30` | Backend timeout per question in seconds |
 | `llama.model` | `R2D2_LLAMA_MODEL` | `--llama-model` | `r2d2` | Model identifier sent to the chat route |
@@ -67,9 +67,22 @@ R2D2 returns the caller's model alias. The configured URL selects the server and
 
 ### Prompt profiles
 
-`prompt.profile` selects the text of the single user message. Unknown profiles are rejected at startup. Both profiles share the same ordered label-to-key mapping, backend payload, grammar, one-token labels and scoring. The default `r2d2-v1` renderer is unchanged and keeps all existing fixtures byte for byte.
+`prompt.profile` selects the text of the single user message. Unknown profiles are rejected at startup. All profiles share the same ordered label-to-key mapping, backend payload, grammar, one-token labels and scoring; only the user-message text changes. The default `r2d2-v1` renderer is unchanged and keeps all existing fixtures byte for byte.
 
-The experimental `prompt-v1` profile concatenates the literal state, two LF characters, optional non-empty instructions and a single LF, the ordered options (`A. key: description`, `A. key` when the description is absent or empty, or `A. level` for `score`), then a final instruction derived from the last option letter: `Answer with the letter of the option that fits best (A to Z) only.` for `choice` and `noul`, or `Answer with the letter of the level that fits best (A to Z) only.` for `score`. Lines use a single LF and the message has no trailing newline. `noul` keeps A → Yes → true and B → No → false. Literal UTF-8, quotes, braces and embedded newlines are preserved.
+| Profile | User-message layout |
+| --- | --- |
+| `r2d2-v1` | Current control format (`State:`, `Question:`, `Options:`, `Answer:`), default |
+| `cole-v1` | Formerly named `prompt-v1`, byte-identical message layout: state, instructions, `cole` option lines, and a final instruction repeating the A-to-last letter range |
+| `colibri-v1` | State and instructions, then `Options:`, the ordered options, a blank line and `Answer with one letter only.` |
+| `colibri-v2` | State and instructions, then `Select exactly one option.` / `Respond only with its corresponding letter.`, the ordered options, a blank line and `Answer:` |
+
+Every profile preserves literal UTF-8, quotes, braces and embedded line breaks, uses LF line separators and has no trailing newline. `noul` keeps A → Yes → true and B → No → false. `score` keeps ordered levels and zero-based semantic indices. Choice options retain insertion order.
+
+`cole-v1` derives from the [renderer by Cole McIntosh](https://github.com/colesmcintosh/qwen4-35b-a3b-decision/blob/e15ba29ff8b8314718d559414815c218d29577e8/decision/src/decision_template.py). Adaptation for R2D2: `noul` is rendered as `A. Yes` / `B. No` so R2D2's A/B letters and scoring stay unchanged, and the last option letter is derived from the option count. Its option formatting is `A. key: description`, `A. key` when the description is absent or empty, `A. level` for `score`, and `A. Yes` / `B. No` for `noul`; the final line is `Answer with the letter of the option that fits best (A to Z) only.` for `choice`/`noul` or `Answer with the letter of the level that fits best (A to Z) only.` for `score`.
+
+`colibri-v1` and `colibri-v2` take inspiration from [Colibrì System One](https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/docs/systemone.md) and its [question builder](https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/openai_server.py#L9871-L9990). Colibrì evaluates option strings as continuations; these are our own experimental adaptations that keep explicit R2D2 letters, the one-letter grammar and R2D2 probability scoring, reuse the `cole-v1` option formatting, and omit the letter-range repetition from the instruction. When instructions are empty, the instructions block is omitted.
+
+Historical artifacts named `prompt-v1` correspond to `cole-v1`; the profile was renamed without changing a byte of its rendered message.
 
 ## Verify the build
 

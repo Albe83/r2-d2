@@ -388,7 +388,7 @@ def parse_args(argv=None):
     parser.add_argument(
         "--prompt-profile",
         default="r2d2-v1",
-        choices=("r2d2-v1", "prompt-v1"),
+        choices=("r2d2-v1", "cole-v1", "colibri-v1", "colibri-v2"),
         help="R2D2 server prompt rendering profile used for this run",
     )
     return parser.parse_args(argv)

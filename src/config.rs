@@ -125,7 +125,7 @@ struct Cli {
     #[arg(long, value_name = "PATH")]
     config: Option<PathBuf>,
 
-    /// Prompt profile: r2d2-v1 or prompt-v1 (overrides R2D2_PROMPT_PROFILE and prompt.profile)
+    /// Prompt profile: r2d2-v1, cole-v1, colibri-v1 or colibri-v2 (overrides R2D2_PROMPT_PROFILE and prompt.profile)
     #[arg(long = "prompt-profile", value_name = "PROFILE")]
     prompt_profile: Option<String>,
 
@@ -436,7 +436,7 @@ fn resolve(cli: &Cli, env: &EnvValues, cwd: &Path) -> Result<Config, ConfigError
         .unwrap_or_else(|| PromptProfile::R2d2V1.as_str().to_owned());
     let prompt_profile = PromptProfile::parse(&prompt_text).ok_or_else(|| {
         ConfigError(format!(
-            "prompt.profile must be one of r2d2-v1 or prompt-v1, got {prompt_text:?}"
+            "prompt.profile must be one of r2d2-v1, cole-v1, colibri-v1 or colibri-v2, got {prompt_text:?}"
         ))
     })?;
 
@@ -650,9 +650,9 @@ mod tests {
     #[test]
     fn prompt_profile_follows_cli_env_file_precedence_and_rejects_unknown() {
         let dir = TempDir::new();
-        dir.write("r2d2.yaml", "prompt:\n  profile: prompt-v1\n");
+        dir.write("r2d2.yaml", "prompt:\n  profile: cole-v1\n");
         let from_file = resolve(&cli(), &env(), &dir.0).unwrap();
-        assert_eq!(from_file.prompt.profile, PromptProfile::PromptV1);
+        assert_eq!(from_file.prompt.profile, PromptProfile::ColeV1);
 
         let mut from_env_values = env();
         from_env_values.prompt_profile = Some("r2d2-v1".into());
@@ -660,9 +660,9 @@ mod tests {
         assert_eq!(from_env.prompt.profile, PromptProfile::R2d2V1);
 
         let mut from_cli = cli();
-        from_cli.prompt_profile = Some("prompt-v1".into());
+        from_cli.prompt_profile = Some("cole-v1".into());
         let cli_result = resolve(&from_cli, &from_env_values, &dir.0).unwrap();
-        assert_eq!(cli_result.prompt.profile, PromptProfile::PromptV1);
+        assert_eq!(cli_result.prompt.profile, PromptProfile::ColeV1);
 
         let mut bad_cli = cli();
         bad_cli.prompt_profile = Some("prompt-v2".into());
@@ -830,7 +830,7 @@ mod tests {
             "llama:\n  sampling:\n    repeat_penalty: 0\n",
             "prompt:\n  profile: unknown\n",
             "prompt:\n  unknown: true\n",
-            "prompt: prompt-v1\n",
+            "prompt: cole-v1\n",
         ];
         for text in invalid {
             assert!(parse_file(text).is_err(), "unexpectedly accepted: {text:?}");
@@ -902,7 +902,7 @@ mod tests {
             "--config",
             "custom.yaml",
             "--prompt-profile",
-            "prompt-v1",
+            "cole-v1",
             "--server-listen",
             "127.0.0.1:9000",
             "--llama-url",
@@ -926,7 +926,7 @@ mod tests {
         ])
         .unwrap();
         assert_eq!(parsed.config, Some(PathBuf::from("custom.yaml")));
-        assert_eq!(parsed.prompt_profile.as_deref(), Some("prompt-v1"));
+        assert_eq!(parsed.prompt_profile.as_deref(), Some("cole-v1"));
         assert_eq!(parsed.server_listen.as_deref(), Some("127.0.0.1:9000"));
         assert_eq!(
             parsed.llama_url.as_deref(),

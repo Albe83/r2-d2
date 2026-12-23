@@ -10,7 +10,7 @@ Use functions or small modules in one process. Pass the parsed System One questi
 | --- | --- | --- |
 | HTTP handler | Decode the body, encode the response | Send the example request with a stubbed client |
 | Request loop | Iterate by question ID and accumulate usage | Count calls and check that answers keep their original keys |
-| Prompt builder | Expand alternatives, assign labels, render the question with the configured profile (`r2d2-v1` default or `prompt-v1`) | Compare the rendered prompt and label table for both profiles |
+| Prompt builder | Expand alternatives, assign labels, render the question with the configured profile (`r2d2-v1` default, `cole-v1`, `colibri-v1` or `colibri-v2`) | Compare the rendered prompt and label table across profiles |
 | llama.cpp client | Apply model formatting, constrain sampling, extract probabilities and usage | Replay a captured backend response |
 | Evaluator | Map labels back to answer keys and compute statistics | Compare synthetic observations with expected answers |
 

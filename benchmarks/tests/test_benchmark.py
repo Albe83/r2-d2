@@ -427,13 +427,13 @@ class ValidationAndExecutionTests(unittest.TestCase):
         args = SimpleNamespace(
             suite="smoke", seed=42, endpoint="http://user:secret@127.0.0.1:8082/v1/systemone?x=1",
             model="m", timeout=30.0, run_id="r", template_version=benchlib.TEMPLATE_VERSION,
-            backend_build="unknown", quantization="unknown", sampling="unknown", prompt_profile="prompt-v1",
+            backend_build="unknown", quantization="unknown", sampling="unknown", prompt_profile="cole-v1",
         )
         lock, files = benchlib.load_lock()
         plan_bytes = b"{}\n"
         manifest = run.make_manifest(args, plan_bytes, 1, lock, files)
         self.assertEqual(manifest["endpoint"], "http://127.0.0.1:8082/v1/systemone")
-        self.assertEqual(manifest["prompt_profile"], "prompt-v1")
+        self.assertEqual(manifest["prompt_profile"], "cole-v1")
         run.check_resume_compatibility(manifest, copy.deepcopy(manifest))
         changed = copy.deepcopy(manifest)
         changed["seed"] = 43
@@ -615,7 +615,7 @@ class MetricAndEvaluationTests(unittest.TestCase):
             )
             directory_b = write_synthetic_run(
                 tmp / "b", "repeat", jobs, predictions_b,
-                manifest_extra={"run_id": "run-b", "prompt_profile": "prompt-v1"},
+                manifest_extra={"run_id": "run-b", "prompt_profile": "cole-v1"},
             )
             output = tmp / "comparison"
             comparison = compare.compare_directories(
@@ -623,7 +623,7 @@ class MetricAndEvaluationTests(unittest.TestCase):
             )
             self.assertTrue(comparison["compatibility"]["plan"]["identical"])
             self.assertEqual(comparison["a"]["prompt_profile"], "r2d2-v1")
-            self.assertEqual(comparison["b"]["prompt_profile"], "prompt-v1")
+            self.assertEqual(comparison["b"]["prompt_profile"], "cole-v1")
             overall = comparison["scopes"]["overall"]
             paired = overall["paired_accuracy"]
             self.assertEqual(paired["paired_items"], 4)

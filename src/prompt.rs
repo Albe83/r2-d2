@@ -11,14 +11,18 @@ pub(crate) struct Label {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum PromptProfile {
     R2d2V1,
-    PromptV1,
+    ColeV1,
+    ColibriV1,
+    ColibriV2,
 }
 
 impl PromptProfile {
     pub(crate) fn parse(raw: &str) -> Option<Self> {
         match raw {
             "r2d2-v1" => Some(Self::R2d2V1),
-            "prompt-v1" => Some(Self::PromptV1),
+            "cole-v1" => Some(Self::ColeV1),
+            "colibri-v1" => Some(Self::ColibriV1),
+            "colibri-v2" => Some(Self::ColibriV2),
             _ => None,
         }
     }
@@ -26,7 +30,9 @@ impl PromptProfile {
     pub(crate) fn as_str(self) -> &'static str {
         match self {
             Self::R2d2V1 => "r2d2-v1",
-            Self::PromptV1 => "prompt-v1",
+            Self::ColeV1 => "cole-v1",
+            Self::ColibriV1 => "colibri-v1",
+            Self::ColibriV2 => "colibri-v2",
         }
     }
 }
@@ -40,7 +46,9 @@ pub(crate) fn build(
     let labels = assign_labels(question);
     let text = match profile {
         PromptProfile::R2d2V1 => render_r2d2_v1(state, question, &labels),
-        PromptProfile::PromptV1 => render_prompt_v1(state, question, &labels),
+        PromptProfile::ColeV1 => render_cole_v1(state, question, &labels),
+        PromptProfile::ColibriV1 => render_colibri_v1(state, question, &labels),
+        PromptProfile::ColibriV2 => render_colibri_v2(state, question, &labels),
     };
     (text, labels)
 }
@@ -109,13 +117,9 @@ fn render_r2d2_v1(state: &str, question: &Question, labels: &[Label]) -> String 
     text
 }
 
-fn render_prompt_v1(state: &str, question: &Question, labels: &[Label]) -> String {
-    let mut text = format!("{state}\n\n");
-    let instructions = instructions(question);
-    if !instructions.is_empty() {
-        text.push_str(instructions);
-        text.push('\n');
-    }
+/// Format options with `A. key: description`, `A. key` when the description is
+/// absent or empty, `A. Yes` / `B. No` for noul, and `A. level` for score.
+fn push_cole_options(text: &mut String, question: &Question, labels: &[Label]) {
     match question {
         Question::Choice { criteria, .. } => {
             for (label, (key, description)) in labels.iter().zip(criteria) {
@@ -138,6 +142,22 @@ fn render_prompt_v1(state: &str, question: &Question, labels: &[Label]) -> Strin
             }
         }
     }
+}
+
+/// Experimental profile derived from Cole McIntosh's Qwen decision template:
+/// https://github.com/colesmcintosh/qwen4-35b-a3b-decision/blob/e15ba29ff8b8314718d559414815c218d29577e8/decision/src/decision_template.py
+///
+/// Adaptation for R2D2: `noul` keeps R2D2's A -> Yes / B -> No labels instead of
+/// the source template's yes/no wording, and the last instruction derives its
+/// letter range from the number of options.
+fn render_cole_v1(state: &str, question: &Question, labels: &[Label]) -> String {
+    let mut text = format!("{state}\n\n");
+    let instructions = instructions(question);
+    if !instructions.is_empty() {
+        text.push_str(instructions);
+        text.push('\n');
+    }
+    push_cole_options(&mut text, question, labels);
     let last = labels
         .last()
         .expect("validated questions have options")
@@ -149,6 +169,44 @@ fn render_prompt_v1(state: &str, question: &Question, labels: &[Label]) -> Strin
     text.push_str(&format!(
         "Answer with the letter of the {noun} that fits best (A to {last}) only."
     ));
+    text
+}
+
+fn push_state_and_instructions(text: &mut String, state: &str, instructions: &str) {
+    text.push_str(state);
+    text.push_str("\n\n");
+    if !instructions.is_empty() {
+        text.push_str(instructions);
+        text.push_str("\n\n");
+    }
+}
+
+/// Experimental profile inspired by Colibrì System One and its question builder:
+/// https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/docs/systemone.md
+/// https://github.com/JustVugg/colibri/blob/3f367b9bd0b426db1856948c0df94219e1b1a0b7/c/openai_server.py#L9871-L9990
+///
+/// Colibrì scores option strings as continuations. This is our own experimental
+/// adaptation: R2D2 keeps explicit option letters, the one-letter grammar and
+/// its label-probability scoring, and reuses the `cole-v1` option formatting.
+fn render_colibri_v1(state: &str, question: &Question, labels: &[Label]) -> String {
+    let mut text = String::new();
+    push_state_and_instructions(&mut text, state, instructions(question));
+    text.push_str("Options:\n");
+    push_cole_options(&mut text, question, labels);
+    text.push_str("\nAnswer with one letter only.");
+    text
+}
+
+/// Experimental Colibrì-inspired profile with instructions before the options and
+/// an `Answer:` closing cue. Source attribution and adaptation notes match
+/// `colibri-v1`; option formatting is shared with `cole-v1`.
+fn render_colibri_v2(state: &str, question: &Question, labels: &[Label]) -> String {
+    let mut text = String::new();
+    push_state_and_instructions(&mut text, state, instructions(question));
+    text.push_str("Select exactly one option.\nRespond only with its corresponding letter.\n\n");
+    push_cole_options(&mut text, question, labels);
+    text.push('\n');
+    text.push_str("Answer:");
     text
 }
 
@@ -217,7 +275,7 @@ mod tests {
     }
 
     #[test]
-    fn prompt_v1_incident_prompts_are_exact() {
+    fn cole_v1_incident_prompts_are_exact() {
         let request: Request =
             serde_json::from_str(include_str!("../examples/request.json")).unwrap();
         request.validate().unwrap();
@@ -247,7 +305,7 @@ mod tests {
         ];
         for (id, instructions, options, final_instruction, keys) in expected {
             let (text, labels) = build(
-                PromptProfile::PromptV1,
+                PromptProfile::ColeV1,
                 &request.state,
                 &request.questions[id],
             );
@@ -262,13 +320,21 @@ mod tests {
             }
         }
         assert_eq!(PromptProfile::parse("r2d2-v1"), Some(PromptProfile::R2d2V1));
+        assert_eq!(PromptProfile::parse("cole-v1"), Some(PromptProfile::ColeV1));
         assert_eq!(
-            PromptProfile::parse("prompt-v1"),
-            Some(PromptProfile::PromptV1)
+            PromptProfile::parse("colibri-v1"),
+            Some(PromptProfile::ColibriV1)
         );
+        assert_eq!(
+            PromptProfile::parse("colibri-v2"),
+            Some(PromptProfile::ColibriV2)
+        );
+        assert_eq!(PromptProfile::parse("prompt-v1"), None);
         assert_eq!(PromptProfile::parse("unknown"), None);
         assert_eq!(PromptProfile::R2d2V1.as_str(), "r2d2-v1");
-        assert_eq!(PromptProfile::PromptV1.as_str(), "prompt-v1");
+        assert_eq!(PromptProfile::ColeV1.as_str(), "cole-v1");
+        assert_eq!(PromptProfile::ColibriV1.as_str(), "colibri-v1");
+        assert_eq!(PromptProfile::ColibriV2.as_str(), "colibri-v2");
     }
 
     #[test]
@@ -277,7 +343,7 @@ mod tests {
             serde_json::from_str(include_str!("../examples/request.json")).unwrap();
         for question in example.questions.values() {
             let (_, old_labels) = build(PromptProfile::R2d2V1, &example.state, question);
-            let (_, new_labels) = build(PromptProfile::PromptV1, &example.state, question);
+            let (_, new_labels) = build(PromptProfile::ColeV1, &example.state, question);
             assert_eq!(label_pairs(&old_labels), label_pairs(&new_labels));
         }
         for (json, key) in [
@@ -291,7 +357,7 @@ mod tests {
             let request = fixture(json);
             let question = &request.questions[key];
             let (_, old_labels) = build(PromptProfile::R2d2V1, &request.state, question);
-            let (_, new_labels) = build(PromptProfile::PromptV1, &request.state, question);
+            let (_, new_labels) = build(PromptProfile::ColeV1, &request.state, question);
             assert_eq!(label_pairs(&old_labels), label_pairs(&new_labels), "{key}");
         }
     }
@@ -303,7 +369,7 @@ mod tests {
             (include_str!("../tests/cases/choice-last.json"), 'B'),
         ] {
             let request = fixture(json);
-            for profile in [PromptProfile::R2d2V1, PromptProfile::PromptV1] {
+            for profile in [PromptProfile::R2d2V1, PromptProfile::ColeV1] {
                 let (text, labels) = build(profile, &request.state, &request.questions["queue"]);
                 let zulu = labels.iter().find(|row| row.key == "zulu").unwrap();
                 assert_eq!(zulu.letter, letter);
@@ -315,7 +381,7 @@ mod tests {
                 &request.questions["queue"],
             );
             let (new_text, _) = build(
-                PromptProfile::PromptV1,
+                PromptProfile::ColeV1,
                 &request.state,
                 &request.questions["queue"],
             );
@@ -326,7 +392,7 @@ mod tests {
     }
 
     #[test]
-    fn prompt_v1_omits_missing_and_empty_descriptions() {
+    fn cole_v1_omits_missing_and_empty_descriptions() {
         let question = Question::Choice {
             instructions: "Pick.".into(),
             criteria: indexmap::IndexMap::from([
@@ -335,7 +401,7 @@ mod tests {
                 ("present".into(), Some("A description".into())),
             ]),
         };
-        let (text, labels) = build(PromptProfile::PromptV1, "State", &question);
+        let (text, labels) = build(PromptProfile::ColeV1, "State", &question);
         assert_eq!(
             text,
             "State\n\nPick.\nA. missing\nB. empty\nC. present: A description\nAnswer with the letter of the option that fits best (A to C) only."
@@ -349,7 +415,7 @@ mod tests {
     #[test]
     fn last_choice_reaches_z() {
         let request = fixture(include_str!("../tests/cases/choice-26.json"));
-        for profile in [PromptProfile::R2d2V1, PromptProfile::PromptV1] {
+        for profile in [PromptProfile::R2d2V1, PromptProfile::ColeV1] {
             let (text, labels) = build(profile, &request.state, &request.questions["target"]);
             assert_eq!(labels.len(), 26);
             assert_eq!(labels[25].letter, 'Z');
@@ -368,7 +434,7 @@ mod tests {
     #[test]
     fn shared_state_preserves_unicode_without_sibling_questions() {
         let request = fixture(include_str!("../tests/cases/mixed-unicode.json"));
-        for profile in [PromptProfile::R2d2V1, PromptProfile::PromptV1] {
+        for profile in [PromptProfile::R2d2V1, PromptProfile::ColeV1] {
             let (text, _) = build(profile, &request.state, &request.questions["coda/IT"]);
             assert!(text.contains(&request.state));
             assert!(text.contains("B. reti"));
@@ -377,7 +443,7 @@ mod tests {
             assert!(!text.contains("Serve un intervento?"));
         }
         let (text, _) = build(
-            PromptProfile::PromptV1,
+            PromptProfile::ColeV1,
             &request.state,
             &request.questions["coda/IT"],
         );
@@ -388,7 +454,7 @@ mod tests {
     }
 
     #[test]
-    fn prompt_v1_preserves_literal_braces_newlines_and_empty_instructions() {
+    fn cole_v1_preserves_literal_braces_newlines_and_empty_instructions() {
         let state = "Line {one}\nLine \"two\" {nested: {value}}";
         let question = Question::Choice {
             instructions: String::new(),
@@ -397,7 +463,7 @@ mod tests {
                 ("plain".into(), None),
             ]),
         };
-        let (text, labels) = build(PromptProfile::PromptV1, state, &question);
+        let (text, labels) = build(PromptProfile::ColeV1, state, &question);
         assert_eq!(
             text,
             "Line {one}\nLine \"two\" {nested: {value}}\n\nA. {key}: value\nwith {braces}\nB. plain\nAnswer with the letter of the option that fits best (A to B) only."
