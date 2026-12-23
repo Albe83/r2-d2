@@ -74,6 +74,10 @@ curl -i http://127.0.0.1:8082/v1/systemone \
 
 The image sets `R2D2_LISTEN=0.0.0.0:8082`. The command above publishes the port only on the host loopback interface. When joining an existing Podman pod, publish the port on the pod and omit `-p` on the container. If the pod uses host networking, choose the bind address explicitly with `-e R2D2_LISTEN=127.0.0.1:8082` for local access. The image contains no shell or curl.
 
+## Develop without a model
+
+Run the [local llama.cpp mock](tests/README.md#local-llamacpp-mock) separately with `.venv/bin/python tests/llama_mock.py`. It serves the draft native `POST /completion` contract on loopback port 8081. The current R2D2 handler still returns fixed answers. The mock is ready for the upcoming client implementation.
+
 ## Internal architecture
 
 Start with the [module map and request trace](docs/architecture.md). The [Rust guide](docs/rust.md) explains how the files, types and functions fit together.

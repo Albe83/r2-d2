@@ -36,6 +36,34 @@ Compare all saved responses from step 3 with the fixed expectations from the rep
 
 The checker validates each response against OpenAPI, requires the same keys, ignores JSON object order and accepts absolute numeric differences up to 1e-6. A missing file fails the run. The checker does not start a server or send requests.
 
+## Local llama.cpp mock
+
+Use the [contract check dependencies](../api/README.md#run-the-contract-checks-from-the-repository-root). From the repository root, start the mock independently of R2D2.
+
+```sh
+.venv/bin/python tests/llama_mock.py --port 8081
+```
+
+In a second terminal, check readiness and replay a single question.
+
+```sh
+curl -fsS http://127.0.0.1:8081/health
+.venv/bin/python tests/llama_mock.py --print-request incident/routing |
+  curl -fsS -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8081/completion
+```
+
+The mock uses the [native probe](../api/llama-cpp.yaml) and the existing observation files. It builds an independent index of the exact user messages expected from [prompt.rs](../src/prompt.rs). Send the plain message ending in `Answer:` without a chat template or trailing newline. The case name is a CLI convenience. The HTTP client sends no test ID.
+
+- The 11 cases contain 15 distinct prompts. Requests are repeatable in any order. Unknown prompts, incorrect grammars and mismatched candidate counts return 422.
+- Expect one entry in `completion_probabilities`. Read `top_probs` by token. For `incident/routing`, the sampled content is B but the highest probability belongs to A. Candidate order is A, C, B.
+- The mock has no model, tokenizer or cache. Token counts are synthetic. Confirm the final wire format and model-specific chat template with a live server during end-to-end testing.
+
+Run the standalone mock checks on an ephemeral port. No manual server startup is required.
+
+```sh
+.venv/bin/python tests/check_llama_mock.py
+```
+
 ## Current HTTP stub
 
 After installing the [contract check dependencies](../api/README.md#run-the-contract-checks-from-the-repository-root), run the following from the repository root.
