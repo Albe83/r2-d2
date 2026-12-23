@@ -2,7 +2,7 @@ openapi: 3.1.1
 info:
   title: R2D2 System One
   version: 0.1.0
-  description: Text-only System One contract for LiteLLM. The current stub returns fixed answers.
+  description: Text-only System One contract for LiteLLM.
 paths:
   /v1/systemone:
     post:
@@ -47,6 +47,18 @@ paths:
                 $ref: '#/components/schemas/Error'
         '422':
           description: JSON does not match the supported request profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '502':
+          description: The inference call failed or returned an invalid distribution.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '504':
+          description: An inference call exceeded its timeout.
           content:
             application/json:
               schema:

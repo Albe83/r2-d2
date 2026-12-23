@@ -64,7 +64,7 @@ Run the standalone mock checks on an ephemeral port. No manual server startup is
 .venv/bin/python tests/check_llama_mock.py
 ```
 
-## Current HTTP stub
+## Full HTTP test with the mock
 
 After installing the [contract check dependencies](../api/README.md#run-the-contract-checks-from-the-repository-root), run the following from the repository root.
 
@@ -73,4 +73,4 @@ cargo build --locked
 .venv/bin/python tests/check_http.py
 ```
 
-The test starts the debug executable on a temporary loopback port and stops it after the checks. It submits the 11 requests and validates fixed responses and HTTP errors against OpenAPI. The scored fixture responses apply only when the evaluator is connected.
+The test starts the mock and debug executable on temporary loopback ports. It compares all 11 responses with the scored fixtures and validates them against OpenAPI. It also checks client errors and the 502 returned for a rejected backend prompt. Both servers stop after the checks.

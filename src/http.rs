@@ -4,10 +4,14 @@ use axum::{Json, Router, extract::rejection::JsonRejection, http::StatusCode, ro
 use serde_json::{Value, json};
 
 use crate::decision;
+use crate::llama::{LlamaClient, ReadError};
 use crate::systemone::{Request, Response};
+use axum::extract::State;
 
-pub(crate) fn router() -> Router {
-    Router::new().route("/v1/systemone", post(handle))
+pub(crate) fn router(client: LlamaClient) -> Router {
+    Router::new()
+        .route("/v1/systemone", post(handle))
+        .with_state(client)
 }
 
 type ApiError = (StatusCode, Json<Value>);
@@ -16,7 +20,10 @@ fn error(status: StatusCode, message: impl Into<String>) -> ApiError {
     (status, Json(json!({"error": message.into()})))
 }
 
-async fn handle(body: Result<Json<Value>, JsonRejection>) -> Result<Json<Response>, ApiError> {
+async fn handle(
+    State(client): State<LlamaClient>,
+    body: Result<Json<Value>, JsonRejection>,
+) -> Result<Json<Response>, ApiError> {
     let Json(value) = body.map_err(|e| error(e.status(), e.body_text()))?;
     // Serde also accepts positional arrays for structs. System One requires an object.
     if !value.is_object() {
@@ -30,7 +37,16 @@ async fn handle(body: Result<Json<Value>, JsonRejection>) -> Result<Json<Respons
     request
         .validate()
         .map_err(|e| error(StatusCode::UNPROCESSABLE_ENTITY, e))?;
-    Ok(Json(decision::decide(request)))
+    decision::decide(&client, request)
+        .await
+        .map(Json)
+        .map_err(|err| match err {
+            ReadError::Timeout => error(StatusCode::GATEWAY_TIMEOUT, "Inference timed out"),
+            ReadError::Unavailable => error(StatusCode::BAD_GATEWAY, "Inference request failed"),
+            ReadError::InvalidReadout => {
+                error(StatusCode::BAD_GATEWAY, "Invalid inference probabilities")
+            }
+        })
 }
 
 #[cfg(test)]
@@ -41,34 +57,9 @@ mod tests {
     async fn start() -> (reqwest::Client, String) {
         let socket = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let url = format!("http://{}/v1/systemone", socket.local_addr().unwrap());
-        tokio::spawn(async move { axum::serve(socket, router()).await.unwrap() });
+        let backend = LlamaClient::new("http://127.0.0.1:1/completion".parse().unwrap()).unwrap();
+        tokio::spawn(async move { axum::serve(socket, router(backend)).await.unwrap() });
         (reqwest::Client::new(), url)
-    }
-
-    #[tokio::test]
-    async fn fixed_answers_preserve_keys_and_order() {
-        let (client, url) = start().await;
-        let mut body = json!({
-            "model":"test", "state":"first state", "questions":{
-                "route":{"type":"choice","instructions":"choose","criteria":{"z":null,"a":"other"}},
-                "ok":{"type":"noul","instructions":"yes?"},
-                "level":{"type":"score","instructions":"rate","criteria":["low","high"]}
-            }
-        });
-        let expected = json!({
-            "model":"test","answers":{
-                "route":{"type":"choice","choice":"z","probabilities":{"z":1.0,"a":0.0},"confidence":1.0},
-                "ok":{"type":"noul","noul":0.5},
-                "level":{"type":"score","score":0.0,"legend":{"0":"low","1":"high"},
-                         "probabilities":{"0":1.0,"1":0.0},"confidence":1.0}
-            },"usage":{"input_tokens":0,"output_tokens":0}
-        });
-        for state in ["first state", "different text"] {
-            body["state"] = json!(state);
-            let result = client.post(&url).json(&body).send().await.unwrap();
-            assert_eq!(result.status(), StatusCode::OK);
-            assert_eq!(result.json::<Value>().await.unwrap(), expected);
-        }
     }
 
     #[tokio::test]

@@ -2,32 +2,48 @@
 
 R2D2 lets LiteLLM ask a chat model running in llama.cpp to classify text, estimate a yes/no probability or assign a score. It uses the model already loaded by `llama-server`.
 
-**Status** — The [decision loop](src/decision.rs) prepares one prompt and label table for each validated question. `POST /v1/systemone` still returns fixed answers. No inference runs. The first model target is Qwen4-35B.
+**Status** — The Rust service handles System One requests and scores the probability distribution returned by a native `POST /completion` backend. The full HTTP path has been tested with the local mock. Live Qwen4-35B and LiteLLM compatibility still need verification.
 
-## Build and run
+## Run locally
 
-Use stable Rust with Cargo and support for edition 2024. From the repository root run
+Use stable Rust with Cargo and support for edition 2024. From the repository root, install the [Python test dependencies](api/README.md#run-the-contract-checks-from-the-repository-root) and start the development backend in the first terminal.
 
 ```sh
-cargo build --locked
+.venv/bin/python tests/llama_mock.py
+```
+
+In a second terminal, start R2D2.
+
+```sh
 cargo run --locked
 ```
 
-The server listens on `127.0.0.1:8080` by default. Override with `R2D2_LISTEN=127.0.0.1:8082 cargo run --locked` if llama.cpp uses that port. From a second terminal try
+In a third terminal, submit the [incident request](examples/request.json).
 
 ```sh
 curl -i http://127.0.0.1:8080/v1/systemone \
   -H 'Content-Type: application/json' --data-binary @examples/request.json
 ```
 
-The stub echoes the model and question IDs. It returns 0.5 for yes/no, selects the first received choice and assigns score zero. Both categorical distributions put all mass on the first option. Confidence is a placeholder of 1.0 and both usage counters are zero. The server discards the rendered text after building each question. Do not use these results for routing decisions.
+Expect [three answers](examples/response.json) and usage of 254 input tokens and 3 output tokens. The mock only recognizes fixture prompts. An unknown prompt causes a backend rejection and HTTP 502 from R2D2.
 
-Cargo reads the package name and version from [Cargo.toml](Cargo.toml). Commit [Cargo.lock](Cargo.lock) together with dependency changes.
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `R2D2_LISTEN` | `127.0.0.1:8080` | Rust listener outside the container |
+| `R2D2_LLAMA_URL` | `http://127.0.0.1:8081/completion` | Full HTTP endpoint, including path |
+
+R2D2 returns the caller's model alias. The configured URL selects the server and its loaded model. The client sends the plain prompt with a one-letter grammar, waits up to 30 seconds per question and never retries. It does not apply the Qwen chat template or change reasoning settings. Verify those details before using a live model.
+
+## Verify the build
+
+The HTTP test starts the mock and R2D2 on temporary ports and checks the 11 responses against the fixtures. It needs no running services.
 
 ```sh
+cargo build --locked
 cargo fmt --check
 cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
+.venv/bin/python tests/check_http.py
 ```
 
 To inspect the three user messages and label tables for [the incident example](examples/request.json), run
@@ -36,9 +52,9 @@ To inspect the three user messages and label tables for [the incident example](e
 cargo test --locked incident_prompts -- --nocapture
 ```
 
-Only this test prints fixture prompts. The server does not log request text. The [prompt builder](src/prompt.rs) leaves chat formatting and reasoning settings to the future llama.cpp call.
+Only this test prints fixture prompts. The server does not log request text.
 
-Rust tests exercise the HTTP stub over loopback. Run the [offline contract checks](api/README.md#run-the-contract-checks-from-the-repository-root) separately.
+## Request path
 
 ```mermaid
 sequenceDiagram
@@ -53,16 +69,16 @@ sequenceDiagram
     R-->>L: Named answers and total usage
 ```
 
-The target design is a standalone, stateless HTTP service. LiteLLM handles client-facing protocol conversion. Once scoring is implemented, R2D2 will call its local llama.cpp instance directly.
+LiteLLM handles client-facing protocol conversion. R2D2 is stateless and calls its configured backend directly.
 
 ## Run with Podman
 
-Build from the repository root. The [Containerfile](Containerfile) compiles the locked Rust dependencies on Alpine and copies the release binary into a scratch image. The process runs as UID and GID 65532.
+With the mock listening on the Linux host loopback address, build from the repository root. The [Containerfile](Containerfile) compiles the locked Rust dependencies on Alpine and copies the release binary into a scratch image. The process runs as UID and GID 65532.
 
 ```sh
 podman build -f Containerfile -t localhost/r2d2:0.1.0 .
 podman run --rm --name r2d2 --read-only --cap-drop=ALL \
-  -p 127.0.0.1:8082:8082 localhost/r2d2:0.1.0
+  --network host -e R2D2_LISTEN=127.0.0.1:8082 localhost/r2d2:0.1.0
 ```
 
 From another terminal, submit the example to the container.
@@ -72,11 +88,7 @@ curl -i http://127.0.0.1:8082/v1/systemone \
   -H 'Content-Type: application/json' --data-binary @examples/request.json
 ```
 
-The image sets `R2D2_LISTEN=0.0.0.0:8082`. The command above publishes the port only on the host loopback interface. When joining an existing Podman pod, publish the port on the pod and omit `-p` on the container. If the pod uses host networking, choose the bind address explicitly with `-e R2D2_LISTEN=127.0.0.1:8082` for local access. The image contains no shell or curl.
-
-## Develop without a model
-
-Run the [local llama.cpp mock](tests/README.md#local-llamacpp-mock) separately with `.venv/bin/python tests/llama_mock.py`. It serves the draft native `POST /completion` contract on loopback port 8081. The current R2D2 handler still returns fixed answers. The mock is ready for the upcoming client implementation.
+The image defaults to `0.0.0.0:8082`. This example shares the host network and restricts the listener to loopback. In a Podman pod, R2D2 and llama.cpp share loopback. Set `R2D2_LLAMA_URL` to the actual in-pod completion endpoint. For separate network namespaces, use a reachable backend address instead of localhost.
 
 ## Internal architecture
 
@@ -86,13 +98,13 @@ Start with the [module map and request trace](docs/architecture.md). The [Rust g
 
 [System One](api/systemone.yaml) defines the public text API. The [native llama.cpp probe](api/llama-cpp.yaml) describes a candidate backend call. See [scope and validation](api/README.md) before changing either file.
 
-## Start here
+## Live integration checklist
 
 1. [Verify the probability readout](docs/llama-cpp.md) on the target build. A valid generated letter alone is insufficient.
-2. [Implement the request lifecycle](docs/request-flow.md) using the supplied observations as a test double.
+2. Confirm label coverage, token counters and model formatting against the [request flow](docs/request-flow.md).
 3. Replay the [request](examples/request.json) through LiteLLM. Check that the client receives all three typed answers and the usage totals.
 
-## Future scoring example (separate from the HTTP stub)
+## Scoring example
 
 The [synthetic observations](examples/observations.json) deliberately include a sampled letter that differs from the most probable one. Compare the computed result with the [expected response](examples/response.json).
 

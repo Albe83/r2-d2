@@ -17,7 +17,7 @@ The [manifest](../Cargo.toml) declares six direct dependencies for the first req
 | serde_json | Preserve input key order through the initial JSON shape check |
 | IndexMap | Preserve the received order of criteria when assigning letters |
 
-The entry point declares these modules. Each temporary `#[expect(dead_code)]` marks an unused module API. Remove the attribute when connecting the module.
+The entry point declares these modules. All five modules participate in a successful request.
 
 ```rust
 mod decision;
@@ -73,9 +73,7 @@ Serde uses the JSON field `type` to select the enum variant. For example, `"type
 
 ## Read the call sites
 
-The current `fn decide(request: Request) -> Response` is synchronous. It calls `prompt::build` for each question. In `let (_text, labels) = ...`, the underscore marks the rendered string as intentionally unused. The labels feed the fixed answers.
-
-The signatures below show the planned transition to asynchronous inference. Only `LlamaClient::read` is currently an async stub.
+The handler borrows the shared client. The loop borrows each question while building the prompt and moves it into the evaluator after the network call. The `?` operator returns a read error immediately so the caller never receives partial results.
 
 ```rust
 // prompt.rs
@@ -92,21 +90,21 @@ pub(crate) struct Observation {
     pub(crate) output_tokens: u64,
 }
 impl LlamaClient {
-    pub(crate) async fn read(&self, model: &str, prompt: &str, labels: &[Label]) -> Result<Observation, ReadError>
+    pub(crate) async fn read(&self, prompt: &str, labels: &[Label]) -> Result<Observation, ReadError>
 }
 
 // decision.rs
-fn evaluate(question: &Question, labels: &[Label], p: &HashMap<char, f64>) -> Answer
-pub(crate) async fn decide(client: &LlamaClient, request: Request) -> Result<Response, DecisionError>
+fn evaluate(question: Question, labels: Vec<Label>, p: &HashMap<char, f64>) -> Answer
+pub(crate) async fn decide(client: &LlamaClient, request: Request) -> Result<Response, ReadError>
 ```
 
-Planned loop in `decide` once read errors can be converted to decision errors:
+Request loop in `decide` (simplified token accounting):
 
 ```rust
 for (id, question) in request.questions {
     let (text, labels) = prompt::build(&request.state, &question);
-    let obs = client.read(&request.model, &text, &labels).await?;
-    let answer = evaluate(&question, &labels, &obs.probabilities);
+    let obs = client.read(&text, &labels).await?;
+    let answer = evaluate(question, labels, &obs.probabilities);
     answers.insert(id, answer);
     usage.input_tokens += obs.input_tokens;
     usage.output_tokens += obs.output_tokens;

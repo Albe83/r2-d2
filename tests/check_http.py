@@ -1,11 +1,15 @@
-"""Start the debug binary and check the fixed responses over loopback HTTP."""
+"""Replay System One requests through R2D2 and the llama.cpp mock over HTTP."""
 
 import json
 import os
 import subprocess
 from http.client import HTTPConnection
 
-from check_contracts import ROOT, cases, contract
+from http.server import ThreadingHTTPServer
+from threading import Thread
+
+from check_contracts import ROOT, cases, compare, contract
+from llama_mock import fixtures, handler
 
 
 def post(address, body, expected, content_type="application/json"):
@@ -22,30 +26,12 @@ def post(address, body, expected, content_type="application/json"):
 def check(address):
     (request, _), (response, schema) = contract("systemone.yaml", "/v1/systemone")
     errors = schema.evolve(schema={"$ref": "#/components/schemas/Error"})
-    for name, body, _, _ in cases(request, response):
+    for name, body, _, expected in cases(request, response):
         result = post(address, json.dumps(body), 200)
         schema.validate(result)
-        assert result["model"] == body["model"]
-        assert result["answers"].keys() == body["questions"].keys()
-        assert result["usage"] == {"input_tokens": 0, "output_tokens": 0}
-        for key, question in body["questions"].items():
-            answer = result["answers"][key]
-            assert answer["type"] == question["type"]
-            if answer["type"] == "noul":
-                assert answer["noul"] == 0.5
-                continue
-            if answer["type"] == "choice":
-                keys = list(question["criteria"])
-                assert answer["choice"] == keys[0]
-            else:
-                legend = {str(i): text for i, text in enumerate(question["criteria"])}
-                assert answer["legend"] == legend
-                assert answer["score"] == 0
-                keys = list(legend)
-            assert answer["confidence"] == 1
-            assert answer["probabilities"] == {k: float(i == 0) for i, k in enumerate(keys)}
+        compare(result, expected, name)
         print(name, "OK")
-
+    errors.validate(post(address, json.dumps(dict(request, state="unknown fixture")), 502))
     for bad in [[], ["m", "s", request["questions"]], {}, dict(request, state={}),
                 dict(request, model=""), dict(request, extra=True)]:
         errors.validate(post(address, json.dumps(bad), 422))
@@ -55,12 +41,25 @@ def check(address):
     print("HTTP error responses OK")
 
 
-if __name__ == "__main__":
+def main():
     if not __debug__:
         raise SystemExit("Run without -O to enable assertions.")
+    schema, records = fixtures()
+    with ThreadingHTTPServer(("127.0.0.1", 0), handler(schema, records)) as mock:
+        thread = Thread(target=mock.serve_forever)
+        thread.start()
+        try:
+            run(mock.server_port)
+        finally:
+            mock.shutdown()
+            thread.join()
+
+
+def run(port):
     server = subprocess.Popen(
         [ROOT / "target/debug/r2d2"],
-        env=dict(os.environ, R2D2_LISTEN="127.0.0.1:0"),
+        env=dict(os.environ, R2D2_LISTEN="127.0.0.1:0",
+                 R2D2_LLAMA_URL=f"http://127.0.0.1:{port}/completion"),
         stderr=subprocess.PIPE,
         text=True,
     )
@@ -70,3 +69,7 @@ if __name__ == "__main__":
     finally:
         server.terminate()
         server.wait()
+
+
+if __name__ == "__main__":
+    main()

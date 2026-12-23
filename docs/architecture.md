@@ -1,23 +1,23 @@
 # Internal architecture
 
-One Cargo package builds one executable named `r2d2`. This is the design for the first successful request. The HTTP handler validates the full request, then calls `decision::decide`. Each iteration calls `prompt::build` and uses its labels in `stub_answer`. The llama.cpp client remains disconnected. The table describes the planned responsibilities. [System One](../api/systemone.yaml) defines the public JSON shape. The [request walkthrough](request-flow.md) defines the arithmetic.
+One Cargo package builds one executable named `r2d2`. This is the design for the first successful request. The HTTP handler validates the full request, then calls `decision::decide`. Each iteration builds a prompt, awaits the backend and evaluates the returned distribution. [System One](../api/systemone.yaml) defines the public JSON shape. The [request walkthrough](request-flow.md) defines the arithmetic.
 
 ## Where the code goes
 
 | File | Responsibility | Main items |
 | --- | --- | --- |
-| `src/main.rs` | Read the listen address, backend URL and model settings. Build the client once, create the router and start the Tokio server. | `main` |
+| `src/main.rs` | Read the listen address, backend URL. Build the client once, create the router and start the Tokio server. | `main` |
 | `src/http.rs` | Bind the single POST route. Decode the body with Axum, call the request loop and serialize its answer. | `router`, private `handle` |
 | `src/systemone.rs` | Describe the input and output JSON directly with Serde. Check the text profile and criteria counts. | `Request`, `Question`, `Response`, `Answer`, `Usage` |
 | `src/decision.rs` | Run one question at a time, accumulate usage and assemble the response. Keep the arithmetic in a separate pure function. | `decide`, private `evaluate` |
 | `src/prompt.rs` | Assign letters once and render the question with the shared state. | `build`, `Label` |
-| `src/llama.rs` | Own the outbound HTTP pool, model formatting, grammar, sampler settings and backend JSON. Extract a complete label distribution and token counts. | `LlamaClient`, `Observation` |
+| `src/llama.rs` | Own the outbound HTTP pool, grammar, sampler settings and backend JSON. Extract a complete label distribution and token counts. | `LlamaClient`, `Observation` |
 
 The HTTP handler and the decision loop share the same System One types. Keeping those types in their own module lets the prompt builder use a question without importing Axum. Backend request and response types remain private to `llama.rs`.
 
 ## Call graph
 
-This graph includes the planned inference and evaluation steps. Arrows represent calls within the request path. The dashed arrow marks the only outbound network call.
+Arrows represent calls within the request path. The dashed arrow marks the only outbound network call.
 
 ```mermaid
 flowchart TD
@@ -52,7 +52,7 @@ The three questions produce three sequential backend calls. Independent requests
 
 The label table is the only association between a model token and a semantic key. Build it once. Keep score descriptions in the original question for the legend. Preserve choice order during JSON decoding. A sorted map would change the label assignment in [choice-first](../tests/cases/choice-first.json).
 
-Before evaluation the client must account for each expected letter exactly once. Missing candidates cannot be interpreted as zero probability. The [readout experiment](llama-cpp.md) determines the outbound endpoint and the mapping of its counters. That choice stays inside the client.
+Before evaluation the client must account for each expected letter exactly once. Missing candidates cannot be interpreted as zero probability. The [readout experiment](llama-cpp.md) must confirm the native endpoint and counter semantics. That choice stays inside the client.
 
 ## First implementation checkpoints
 

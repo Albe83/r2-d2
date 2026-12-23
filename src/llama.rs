@@ -1,35 +1,177 @@
-//! Outbound HTTP client for the local llama.cpp server.
+//! Native llama.cpp /completion client. Only the distribution drives the decision.
+
+use std::{collections::HashMap, time::Duration};
+
+use reqwest::{Client, Url};
+use serde::Deserialize;
+use serde_json::json;
 
 use crate::prompt::Label;
-use std::collections::HashMap;
 
 #[derive(Clone)]
 pub(crate) struct LlamaClient {
-    base_url: reqwest::Url,
+    http: Client,
+    endpoint: Url,
 }
 
+#[derive(Debug)]
 pub(crate) struct Observation {
     pub(crate) probabilities: HashMap<char, f64>,
     pub(crate) input_tokens: u64,
     pub(crate) output_tokens: u64,
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 pub(crate) enum ReadError {
-    NotImplemented,
+    Timeout,
+    Unavailable,
+    InvalidReadout,
+}
+
+impl From<reqwest::Error> for ReadError {
+    fn from(error: reqwest::Error) -> Self {
+        if error.is_timeout() {
+            Self::Timeout
+        } else if error.is_decode() {
+            Self::InvalidReadout
+        } else {
+            Self::Unavailable
+        }
+    }
 }
 
 impl LlamaClient {
-    pub(crate) fn new(base_url: reqwest::Url) -> Self {
-        Self { base_url }
+    pub(crate) fn new(endpoint: Url) -> Result<Self, reqwest::Error> {
+        let http = Client::builder()
+            .timeout(Duration::from_secs(30))
+            .redirect(reqwest::redirect::Policy::none())
+            .retry(reqwest::retry::never())
+            .build()?;
+        Ok(Self { http, endpoint })
     }
 
     pub(crate) async fn read(
         &self,
-        _model: &str,
-        _prompt: &str,
-        _labels: &[Label],
+        prompt: &str,
+        labels: &[Label],
     ) -> Result<Observation, ReadError> {
-        Err(ReadError::NotImplemented)
+        let letters: String = labels.iter().map(|label| label.letter).collect();
+        let body = json!({
+            "prompt": prompt,
+            "grammar": format!("root ::= [{letters}]"),
+            "n_probs": labels.len(),
+            "n_predict": 1,
+            "post_sampling_probs": true,
+            "stream": false,
+            "temperature": 1.0,
+            "top_k": 0,
+            "top_p": 1.0,
+            "min_p": 0.0,
+            "repeat_penalty": 1.0
+        });
+        let response = self
+            .http
+            .post(self.endpoint.clone())
+            .json(&body)
+            .send()
+            .await?;
+        if !response.status().is_success() {
+            return Err(ReadError::Unavailable);
+        }
+        response.json::<Readout>().await?.extract(labels)
+    }
+}
+
+#[derive(Deserialize)]
+struct Readout {
+    tokens_evaluated: u64,
+    tokens_predicted: u64,
+    completion_probabilities: [Position; 1],
+}
+
+#[derive(Deserialize)]
+struct Position {
+    top_probs: Vec<Candidate>,
+}
+
+#[derive(Deserialize)]
+struct Candidate {
+    token: char,
+    prob: f64,
+}
+
+impl Readout {
+    fn extract(self, labels: &[Label]) -> Result<Observation, ReadError> {
+        let [position] = self.completion_probabilities;
+        if self.tokens_predicted != 1 || position.top_probs.len() != labels.len() {
+            return Err(ReadError::InvalidReadout);
+        }
+
+        let mut probabilities = HashMap::with_capacity(labels.len());
+        let mut total = 0.0;
+        for Candidate { token, prob } in position.top_probs {
+            if !(0.0..=1.0).contains(&prob) || probabilities.insert(token, prob).is_some() {
+                return Err(ReadError::InvalidReadout);
+            }
+            total += prob;
+        }
+        if (total - 1.0).abs() > 1e-6
+            || labels
+                .iter()
+                .any(|label| !probabilities.contains_key(&label.letter))
+        {
+            return Err(ReadError::InvalidReadout);
+        }
+        // Correct only rounding drift after checking the complete distribution.
+        for probability in probabilities.values_mut() {
+            *probability /= total;
+        }
+        Ok(Observation {
+            probabilities,
+            input_tokens: self.tokens_evaluated,
+            output_tokens: self.tokens_predicted,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::Value;
+
+    fn parse(rows: Value) -> Result<Observation, ReadError> {
+        let labels = ['A', 'B'].map(|letter| Label {
+            letter,
+            key: letter.to_string(),
+        });
+        let data = json!({
+            "content": "A", "tokens_predicted": 1, "tokens_evaluated": 23,
+            "completion_probabilities": [{"top_probs": rows}]
+        });
+        serde_json::from_value::<Readout>(data)
+            .map_err(|_| ReadError::InvalidReadout)?
+            .extract(&labels)
+    }
+
+    #[test]
+    fn reads_probabilities_by_letter_instead_of_sample_or_rank() {
+        let obs = parse(json!([{"token":"B","prob":0.8},{"token":"A","prob":0.2}])).unwrap();
+        assert_eq!(obs.probabilities[&'A'], 0.2);
+        assert_eq!(obs.probabilities[&'B'], 0.8);
+        assert_eq!((obs.input_tokens, obs.output_tokens), (23, 1));
+    }
+
+    #[test]
+    fn rejects_incomplete_duplicate_or_invalid_candidates() {
+        for rows in [
+            json!([{"token":"A","prob":1.0}]),
+            json!([{"token":"A","prob":0.2},{"token":"A","prob":0.8}]),
+            json!([{"token":"A","prob":0.2},{"token":"X","prob":0.8}]),
+            json!([{"token":" A","prob":0.2},{"token":"B","prob":0.8}]),
+            json!([{"token":"A","prob":0.2},{"token":"B","prob":0.7}]),
+            json!([{"token":"A","prob":-0.1},{"token":"B","prob":1.1}]),
+        ] {
+            assert_eq!(parse(rows).unwrap_err(), ReadError::InvalidReadout);
+        }
     }
 }
