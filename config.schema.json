@@ -20,18 +20,70 @@
     },
     "llama": {
       "type": "object",
-      "description": "Native llama.cpp completion backend settings.",
+      "description": "llama.cpp backend settings.",
       "additionalProperties": false,
       "properties": {
         "url": {
           "type": "string",
           "pattern": "^http://[^/?#]+",
-          "description": "Full HTTP endpoint of the llama.cpp completion API, including its path."
+          "description": "Full HTTP endpoint of the llama.cpp completion API, including its path. A path ending in /chat/completions selects the OpenAI-compatible chat route; otherwise the native /completion route is used."
         },
         "timeout": {
           "type": "integer",
           "minimum": 1,
+          "default": 30,
           "description": "Timeout in seconds for each backend call."
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "default": "r2d2",
+          "description": "Model identifier sent to the OpenAI-compatible chat route."
+        },
+        "reasoning_effort": {
+          "type": "string",
+          "enum": ["none", "low", "medium", "high"],
+          "default": "none",
+          "description": "Reasoning effort sent to the chat route. Use none to make the first token the answer."
+        },
+        "sampling": {
+          "type": "object",
+          "description": "Sampling parameters forwarded to llama.cpp.",
+          "additionalProperties": false,
+          "properties": {
+            "temperature": {
+              "type": "number",
+              "minimum": 0,
+              "default": 1.0,
+              "description": "Sampling temperature."
+            },
+            "top_k": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "description": "Top-k candidate limit; 0 disables it."
+            },
+            "top_p": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 1.0,
+              "description": "Nucleus sampling probability mass."
+            },
+            "min_p": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.0,
+              "description": "Minimum probability relative to the most likely token."
+            },
+            "repeat_penalty": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "default": 1.0,
+              "description": "Repetition penalty; 1.0 disables it."
+            }
+          }
         }
       }
     }

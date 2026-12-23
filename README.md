@@ -2,7 +2,7 @@
 
 R2D2 lets LiteLLM ask a chat model running in llama.cpp to classify text, estimate a yes/no probability or assign a score. It uses the model already loaded by `llama-server`.
 
-**Status** — The Rust service handles System One requests and scores the probability distribution returned by a native `POST /completion` backend. The full HTTP path has been tested with the local mock. Live Qwen4-35B and LiteLLM compatibility still need verification.
+**Status** — The Rust service handles System One requests and supports both the native `POST /completion` backend and the OpenAI-compatible `POST /v1/chat/completions` route. The full HTTP path has been tested with the local mock and against a live Qwen4-35B endpoint. LiteLLM compatibility still needs verification.
 
 ## Run locally
 
@@ -35,6 +35,14 @@ server:
 llama:
   url: http://127.0.0.1:8081/completion
   timeout: 30
+  model: r2d2
+  reasoning_effort: none
+  sampling:
+    temperature: 1.0
+    top_k: 0
+    top_p: 1.0
+    min_p: 0.0
+    repeat_penalty: 1.0
 ```
 
 | YAML | Environment | Argument | Default | Meaning |
@@ -42,10 +50,19 @@ llama:
 | `server.listen` | `R2D2_SERVER_LISTEN` | `--server-listen` | `127.0.0.1:8080` | Rust listener outside the container |
 | `llama.url` | `R2D2_LLAMA_URL` | `--llama-url` | `http://127.0.0.1:8081/completion` | Full HTTP endpoint, including path |
 | `llama.timeout` | `R2D2_LLAMA_TIMEOUT` | `--llama-timeout` | `30` | Backend timeout per question in seconds |
+| `llama.model` | `R2D2_LLAMA_MODEL` | `--llama-model` | `r2d2` | Model identifier sent to the chat route |
+| `llama.reasoning_effort` | `R2D2_LLAMA_REASONING_EFFORT` | `--llama-reasoning-effort` | `none` | Chat reasoning effort: `none`, `low`, `medium` or `high` |
+| `llama.sampling.temperature` | `R2D2_LLAMA_SAMPLING_TEMPERATURE` | `--llama-sampling-temperature` | `1.0` | Sampling temperature, finite and ≥ 0 |
+| `llama.sampling.top_k` | `R2D2_LLAMA_SAMPLING_TOP_K` | `--llama-sampling-top-k` | `0` | Top-k limit; 0 disables it |
+| `llama.sampling.top_p` | `R2D2_LLAMA_SAMPLING_TOP_P` | `--llama-sampling-top-p` | `1.0` | Nucleus mass in [0, 1] |
+| `llama.sampling.min_p` | `R2D2_LLAMA_SAMPLING_MIN_P` | `--llama-sampling-min-p` | `0.0` | Minimum relative probability in [0, 1] |
+| `llama.sampling.repeat_penalty` | `R2D2_LLAMA_SAMPLING_REPEAT_PENALTY` | `--llama-sampling-repeat-penalty` | `1.0` | Repetition penalty > 0; 1.0 disables it |
 
-The file is validated against [config.schema.json](config.schema.json). `--config PATH` overrides `R2D2_CONFIG`, which overrides `./r2d2.yaml`. A missing default file is ignored; a missing explicit file or an invalid configuration stops startup.
+The file is validated against [config.schema.json](config.schema.json). `--config PATH` overrides `R2D2_CONFIG`, which overrides `./r2d2.yaml`. A missing default file is ignored; a missing explicit file or an invalid configuration stops startup. Protocol fields required by the System One contract (`grammar`, `stream`, `logprobs`, `post_sampling_probs`, `n_probs`, `max_tokens`/`n_predict`, and the internal `top_logprobs` budget) remain controlled by R2D2.
 
-R2D2 returns the caller's model alias. The configured URL selects the server and its loaded model. The client sends the plain prompt with a one-letter grammar, waits up to the configured timeout (30 seconds by default) per question and never retries. It does not apply the Qwen chat template or change reasoning settings. Verify those details before using a live model.
+R2D2 returns the caller's model alias. The configured URL selects the server and its loaded model. If the URL path ends with `/chat/completions`, R2D2 calls the OpenAI-compatible chat route with the configured model and reasoning effort, a one-letter grammar, one answer token and `logprobs`, then normalizes the collected label distribution. Otherwise it calls the native `/completion` route with a one-token grammar and reads `completion_probabilities`. Both paths use the configured sampling parameters and wait up to the configured timeout (30 seconds by default) per question; they do not retry failed HTTP calls.
+
+When the backend is exposed only through the OpenAI-compatible chat route, set `R2D2_LLAMA_URL` to the full `.../v1/chat/completions` endpoint; a native `/completion` path may return 404.
 
 ## Verify the build
 

@@ -57,6 +57,18 @@ Use the same neutral sampling settings and grammar in the chat probe where suppo
 4. For log probabilities collect every label first. Subtract the maximum log probability, exponentiate and divide by the sum. Never treat a missing candidate as zero or apply softmax to probabilities.
 5. For the same prompt compare the relative scores from both routes when available. Check template and sampler differences before attributing a discrepancy to the model. Save the actual response shape and usage counters.
 
+## Live result (2026-12-23)
+
+Tested directly against a live local `qwen4-35b` endpoint.
+
+- The gateway exposes `GET /health`, `GET /v1/models` and `POST /v1/chat/completions`. `POST /completion` and `GET /props` return 404.
+- `/v1/models` reports `qwen4-35b`, GGUF `IQ3_XXS` and multimodal capabilities. The exact server revision and template were not exposed through the gateway.
+- With default reasoning settings, the first generated token is placed in `reasoning_content`. `reasoning_effort: "none"` moves the answer token into `content`; `chat_template_kwargs.enable_thinking=false` conflicts with the default `reasoning_effort=high` and returns 500.
+- `grammar` constrains sampling, but `top_logprobs` still reports the unrestricted vocabulary distribution, so a label can fall below the top 100. R2D2 starts with at least 100 and 20 logprobs per label (520 for 26 labels), and retries with a larger budget if a label is missing. It never treats a missing label as zero.
+- R2D2 sends the configured model, reasoning effort and sampling values (`temperature`, `top_k`, `top_p`, `min_p`, `repeat_penalty`) on both routes. Defaults preserve the values recorded above.
+- R2D2 answered `examples/request.json` and all 11 fixture requests with HTTP 200 in under a second each. For example, `incident` returned probabilities `sre≈0.9996`, `noul≈0.9983` and severity `≈3.0`, with 231 input and 3 output tokens. Repeating the incident request with non-default sampling and model overrides returned HTTP 200 with the same decision invariants.
+- Still open: the LiteLLM path and the exact server/template revision used by the deployment.
+
 ## Measurements after the first working request
 
 - Count prompt tokens actually evaluated for three separate questions over a shared state. Compare cold and warm runs with the same question order.

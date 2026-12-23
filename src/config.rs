@@ -18,6 +18,12 @@ const DEFAULT_CONFIG_FILE: &str = "r2d2.yaml";
 pub(crate) const DEFAULT_LISTEN: &str = "127.0.0.1:8080";
 pub(crate) const DEFAULT_LLAMA_URL: &str = "http://127.0.0.1:8081/completion";
 pub(crate) const DEFAULT_LLAMA_TIMEOUT_SECS: u64 = 30;
+pub(crate) const DEFAULT_LLAMA_MODEL: &str = "r2d2";
+pub(crate) const DEFAULT_TEMPERATURE: f64 = 1.0;
+pub(crate) const DEFAULT_TOP_K: u64 = 0;
+pub(crate) const DEFAULT_TOP_P: f64 = 1.0;
+pub(crate) const DEFAULT_MIN_P: f64 = 0.0;
+pub(crate) const DEFAULT_REPEAT_PENALTY: f64 = 1.0;
 
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct ConfigError(String);
@@ -30,7 +36,7 @@ impl fmt::Display for ConfigError {
 
 impl std::error::Error for ConfigError {}
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub(crate) struct Config {
     pub(crate) server: ServerConfig,
     pub(crate) llama: LlamaConfig,
@@ -41,10 +47,63 @@ pub(crate) struct ServerConfig {
     pub(crate) listen: String,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub(crate) struct LlamaConfig {
     pub(crate) url: Url,
     pub(crate) timeout: Duration,
+    pub(crate) model: String,
+    pub(crate) reasoning_effort: ReasoningEffort,
+    pub(crate) sampling: SamplingConfig,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum ReasoningEffort {
+    None,
+    Low,
+    Medium,
+    High,
+}
+
+impl ReasoningEffort {
+    pub(crate) fn as_str(self) -> &'static str {
+        match self {
+            Self::None => "none",
+            Self::Low => "low",
+            Self::Medium => "medium",
+            Self::High => "high",
+        }
+    }
+
+    fn parse(raw: &str) -> Option<Self> {
+        match raw {
+            "none" => Some(Self::None),
+            "low" => Some(Self::Low),
+            "medium" => Some(Self::Medium),
+            "high" => Some(Self::High),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct SamplingConfig {
+    pub(crate) temperature: f64,
+    pub(crate) top_k: u64,
+    pub(crate) top_p: f64,
+    pub(crate) min_p: f64,
+    pub(crate) repeat_penalty: f64,
+}
+
+impl Default for SamplingConfig {
+    fn default() -> Self {
+        Self {
+            temperature: DEFAULT_TEMPERATURE,
+            top_k: DEFAULT_TOP_K,
+            top_p: DEFAULT_TOP_P,
+            min_p: DEFAULT_MIN_P,
+            repeat_penalty: DEFAULT_REPEAT_PENALTY,
+        }
+    }
 }
 
 #[derive(Debug, Parser)]
@@ -69,6 +128,50 @@ struct Cli {
     /// Backend timeout in seconds (overrides R2D2_LLAMA_TIMEOUT and llama.timeout)
     #[arg(long = "llama-timeout", value_name = "SECONDS")]
     llama_timeout: Option<u64>,
+
+    /// Chat model identifier (overrides R2D2_LLAMA_MODEL and llama.model)
+    #[arg(long = "llama-model", value_name = "NAME")]
+    llama_model: Option<String>,
+
+    /// Chat reasoning effort: none, low, medium or high (overrides R2D2_LLAMA_REASONING_EFFORT and llama.reasoning_effort)
+    #[arg(long = "llama-reasoning-effort", value_name = "EFFORT")]
+    llama_reasoning_effort: Option<String>,
+
+    /// Sampling temperature (overrides R2D2_LLAMA_SAMPLING_TEMPERATURE and llama.sampling.temperature)
+    #[arg(
+        long = "llama-sampling-temperature",
+        value_name = "NUMBER",
+        allow_negative_numbers = true
+    )]
+    llama_sampling_temperature: Option<f64>,
+
+    /// Sampling top-k; 0 disables it (overrides R2D2_LLAMA_SAMPLING_TOP_K and llama.sampling.top_k)
+    #[arg(long = "llama-sampling-top-k", value_name = "COUNT")]
+    llama_sampling_top_k: Option<u64>,
+
+    /// Nucleus sampling top-p (overrides R2D2_LLAMA_SAMPLING_TOP_P and llama.sampling.top_p)
+    #[arg(
+        long = "llama-sampling-top-p",
+        value_name = "PROBABILITY",
+        allow_negative_numbers = true
+    )]
+    llama_sampling_top_p: Option<f64>,
+
+    /// Minimum relative probability (overrides R2D2_LLAMA_SAMPLING_MIN_P and llama.sampling.min_p)
+    #[arg(
+        long = "llama-sampling-min-p",
+        value_name = "PROBABILITY",
+        allow_negative_numbers = true
+    )]
+    llama_sampling_min_p: Option<f64>,
+
+    /// Repetition penalty; 1.0 disables it (overrides R2D2_LLAMA_SAMPLING_REPEAT_PENALTY and llama.sampling.repeat_penalty)
+    #[arg(
+        long = "llama-sampling-repeat-penalty",
+        value_name = "PENALTY",
+        allow_negative_numbers = true
+    )]
+    llama_sampling_repeat_penalty: Option<f64>,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -89,6 +192,19 @@ struct FileServer {
 struct FileLlama {
     url: Option<String>,
     timeout: Option<u64>,
+    model: Option<String>,
+    reasoning_effort: Option<String>,
+    sampling: Option<FileSampling>,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FileSampling {
+    temperature: Option<f64>,
+    top_k: Option<u64>,
+    top_p: Option<f64>,
+    min_p: Option<f64>,
+    repeat_penalty: Option<f64>,
 }
 
 #[derive(Debug, Default)]
@@ -97,6 +213,13 @@ struct EnvValues {
     server_listen: Option<String>,
     llama_url: Option<String>,
     llama_timeout: Option<String>,
+    llama_model: Option<String>,
+    llama_reasoning_effort: Option<String>,
+    llama_sampling_temperature: Option<String>,
+    llama_sampling_top_k: Option<String>,
+    llama_sampling_top_p: Option<String>,
+    llama_sampling_min_p: Option<String>,
+    llama_sampling_repeat_penalty: Option<String>,
 }
 
 impl EnvValues {
@@ -106,6 +229,13 @@ impl EnvValues {
             server_listen: env_var("R2D2_SERVER_LISTEN")?,
             llama_url: env_var("R2D2_LLAMA_URL")?,
             llama_timeout: env_var("R2D2_LLAMA_TIMEOUT")?,
+            llama_model: env_var("R2D2_LLAMA_MODEL")?,
+            llama_reasoning_effort: env_var("R2D2_LLAMA_REASONING_EFFORT")?,
+            llama_sampling_temperature: env_var("R2D2_LLAMA_SAMPLING_TEMPERATURE")?,
+            llama_sampling_top_k: env_var("R2D2_LLAMA_SAMPLING_TOP_K")?,
+            llama_sampling_top_p: env_var("R2D2_LLAMA_SAMPLING_TOP_P")?,
+            llama_sampling_min_p: env_var("R2D2_LLAMA_SAMPLING_MIN_P")?,
+            llama_sampling_repeat_penalty: env_var("R2D2_LLAMA_SAMPLING_REPEAT_PENALTY")?,
         })
     }
 }
@@ -129,9 +259,20 @@ pub(crate) fn load() -> Result<Config, ConfigError> {
 fn resolve(cli: &Cli, env: &EnvValues, cwd: &Path) -> Result<Config, ConfigError> {
     let FileConfig { server, llama } = load_file(cli, env, cwd)?;
     let file_listen = server.and_then(|server| server.listen);
-    let (file_url, file_timeout) = llama
-        .map(|llama| (llama.url, llama.timeout))
-        .unwrap_or((None, None));
+    let FileLlama {
+        url: file_url,
+        timeout: file_timeout,
+        model: file_model,
+        reasoning_effort: file_reasoning_effort,
+        sampling,
+    } = llama.unwrap_or_default();
+    let FileSampling {
+        temperature: file_temperature,
+        top_k: file_top_k,
+        top_p: file_top_p,
+        min_p: file_min_p,
+        repeat_penalty: file_repeat_penalty,
+    } = sampling.unwrap_or_default();
 
     let listen = cli
         .server_listen
@@ -157,14 +298,102 @@ fn resolve(cli: &Cli, env: &EnvValues, cwd: &Path) -> Result<Config, ConfigError
         ));
     }
 
-    let timeout_secs = match (cli.llama_timeout, &env.llama_timeout) {
-        (Some(timeout), _) => timeout,
-        (None, Some(raw)) => parse_timeout_env(raw)?,
-        (None, None) => file_timeout.unwrap_or(DEFAULT_LLAMA_TIMEOUT_SECS),
-    };
+    let timeout_secs = resolve_u64(
+        "R2D2_LLAMA_TIMEOUT",
+        cli.llama_timeout,
+        env.llama_timeout.as_deref(),
+        file_timeout,
+        DEFAULT_LLAMA_TIMEOUT_SECS,
+    )?;
     if timeout_secs == 0 {
         return Err(ConfigError(
             "llama.timeout must be at least 1 second".into(),
+        ));
+    }
+
+    let model = cli
+        .llama_model
+        .clone()
+        .or_else(|| env.llama_model.clone())
+        .or(file_model)
+        .unwrap_or_else(|| DEFAULT_LLAMA_MODEL.to_owned());
+    if model.trim().is_empty() {
+        return Err(ConfigError("llama.model must not be empty".into()));
+    }
+
+    let reasoning_text = cli
+        .llama_reasoning_effort
+        .clone()
+        .or_else(|| env.llama_reasoning_effort.clone())
+        .or(file_reasoning_effort)
+        .unwrap_or_else(|| "none".to_owned());
+    let reasoning_effort = ReasoningEffort::parse(&reasoning_text).ok_or_else(|| {
+        ConfigError(format!(
+            "llama.reasoning_effort must be one of none, low, medium, high, got {reasoning_text:?}"
+        ))
+    })?;
+
+    let temperature = resolve_f64(
+        "llama.sampling.temperature",
+        "R2D2_LLAMA_SAMPLING_TEMPERATURE",
+        cli.llama_sampling_temperature,
+        env.llama_sampling_temperature.as_deref(),
+        file_temperature,
+        DEFAULT_TEMPERATURE,
+    )?;
+    if temperature < 0.0 {
+        return Err(ConfigError(
+            "llama.sampling.temperature must be at least 0".into(),
+        ));
+    }
+
+    let top_k = resolve_u64(
+        "R2D2_LLAMA_SAMPLING_TOP_K",
+        cli.llama_sampling_top_k,
+        env.llama_sampling_top_k.as_deref(),
+        file_top_k,
+        DEFAULT_TOP_K,
+    )?;
+
+    let top_p = resolve_f64(
+        "llama.sampling.top_p",
+        "R2D2_LLAMA_SAMPLING_TOP_P",
+        cli.llama_sampling_top_p,
+        env.llama_sampling_top_p.as_deref(),
+        file_top_p,
+        DEFAULT_TOP_P,
+    )?;
+    if !(0.0..=1.0).contains(&top_p) {
+        return Err(ConfigError(
+            "llama.sampling.top_p must be between 0 and 1".into(),
+        ));
+    }
+
+    let min_p = resolve_f64(
+        "llama.sampling.min_p",
+        "R2D2_LLAMA_SAMPLING_MIN_P",
+        cli.llama_sampling_min_p,
+        env.llama_sampling_min_p.as_deref(),
+        file_min_p,
+        DEFAULT_MIN_P,
+    )?;
+    if !(0.0..=1.0).contains(&min_p) {
+        return Err(ConfigError(
+            "llama.sampling.min_p must be between 0 and 1".into(),
+        ));
+    }
+
+    let repeat_penalty = resolve_f64(
+        "llama.sampling.repeat_penalty",
+        "R2D2_LLAMA_SAMPLING_REPEAT_PENALTY",
+        cli.llama_sampling_repeat_penalty,
+        env.llama_sampling_repeat_penalty.as_deref(),
+        file_repeat_penalty,
+        DEFAULT_REPEAT_PENALTY,
+    )?;
+    if repeat_penalty <= 0.0 {
+        return Err(ConfigError(
+            "llama.sampling.repeat_penalty must be greater than 0".into(),
         ));
     }
 
@@ -173,16 +402,56 @@ fn resolve(cli: &Cli, env: &EnvValues, cwd: &Path) -> Result<Config, ConfigError
         llama: LlamaConfig {
             url,
             timeout: Duration::from_secs(timeout_secs),
+            model,
+            reasoning_effort,
+            sampling: SamplingConfig {
+                temperature,
+                top_k,
+                top_p,
+                min_p,
+                repeat_penalty,
+            },
         },
     })
 }
 
-fn parse_timeout_env(raw: &str) -> Result<u64, ConfigError> {
-    raw.parse::<u64>().map_err(|_| {
-        ConfigError(format!(
-            "R2D2_LLAMA_TIMEOUT must be a positive integer, got {raw:?}"
-        ))
-    })
+fn resolve_u64(
+    env_name: &str,
+    cli: Option<u64>,
+    env: Option<&str>,
+    file: Option<u64>,
+    default: u64,
+) -> Result<u64, ConfigError> {
+    match (cli, env) {
+        (Some(value), _) => Ok(value),
+        (None, Some(raw)) => raw.parse::<u64>().map_err(|_| {
+            ConfigError(format!(
+                "{env_name} must be a non-negative integer, got {raw:?}"
+            ))
+        }),
+        (None, None) => Ok(file.unwrap_or(default)),
+    }
+}
+
+fn resolve_f64(
+    name: &str,
+    env_name: &str,
+    cli: Option<f64>,
+    env: Option<&str>,
+    file: Option<f64>,
+    default: f64,
+) -> Result<f64, ConfigError> {
+    let value = match (cli, env) {
+        (Some(value), _) => value,
+        (None, Some(raw)) => raw
+            .parse::<f64>()
+            .map_err(|_| ConfigError(format!("{env_name} must be a finite number, got {raw:?}")))?,
+        (None, None) => file.unwrap_or(default),
+    };
+    if !value.is_finite() {
+        return Err(ConfigError(format!("{name} must be a finite number")));
+    }
+    Ok(value)
 }
 
 fn load_file(cli: &Cli, env: &EnvValues, cwd: &Path) -> Result<FileConfig, ConfigError> {
@@ -273,6 +542,13 @@ mod tests {
             server_listen: None,
             llama_url: None,
             llama_timeout: None,
+            llama_model: None,
+            llama_reasoning_effort: None,
+            llama_sampling_temperature: None,
+            llama_sampling_top_k: None,
+            llama_sampling_top_p: None,
+            llama_sampling_min_p: None,
+            llama_sampling_repeat_penalty: None,
         }
     }
 
@@ -318,6 +594,36 @@ mod tests {
         assert_eq!(config.server.listen, DEFAULT_LISTEN);
         assert_eq!(config.llama.url.as_str(), DEFAULT_LLAMA_URL);
         assert_eq!(config.llama.timeout, Duration::from_secs(30));
+        assert_eq!(config.llama.model, DEFAULT_LLAMA_MODEL);
+        assert_eq!(config.llama.reasoning_effort, ReasoningEffort::None);
+        assert_eq!(config.llama.sampling, SamplingConfig::default());
+    }
+
+    #[test]
+    fn llama_parameters_follow_cli_env_file_precedence() {
+        let dir = TempDir::new();
+        dir.write(
+            "r2d2.yaml",
+            "llama:\n  model: file-model\n  reasoning_effort: high\n  sampling:\n    temperature: 0.1\n    top_k: 1\n    top_p: 0.2\n    min_p: 0.3\n    repeat_penalty: 1.4\n",
+        );
+        let mut env = env();
+        env.llama_model = Some("env-model".into());
+        env.llama_sampling_temperature = Some("0.5".into());
+        env.llama_sampling_top_p = Some("0.6".into());
+        env.llama_sampling_repeat_penalty = Some("1.7".into());
+        let mut cli = cli();
+        cli.llama_model = Some("cli-model".into());
+        cli.llama_sampling_temperature = Some(0.9);
+        cli.llama_sampling_top_k = Some(42);
+
+        let config = resolve(&cli, &env, &dir.0).unwrap();
+        assert_eq!(config.llama.model, "cli-model");
+        assert_eq!(config.llama.reasoning_effort, ReasoningEffort::High);
+        assert_eq!(config.llama.sampling.temperature, 0.9);
+        assert_eq!(config.llama.sampling.top_k, 42);
+        assert_eq!(config.llama.sampling.top_p, 0.6);
+        assert_eq!(config.llama.sampling.min_p, 0.3);
+        assert_eq!(config.llama.sampling.repeat_penalty, 1.7);
     }
 
     #[test]
@@ -415,6 +721,14 @@ mod tests {
             "llama:\n  timeout: \"30\"\n",
             "llama:\n  url: ftp://127.0.0.1/completion\n",
             "llama:\n  url: http://\n",
+            "llama:\n  model: \"\"\n",
+            "llama:\n  reasoning_effort: extreme\n",
+            "llama:\n  sampling:\n    unknown: 1\n",
+            "llama:\n  sampling:\n    temperature: -0.1\n",
+            "llama:\n  sampling:\n    top_k: -1\n",
+            "llama:\n  sampling:\n    top_p: 1.1\n",
+            "llama:\n  sampling:\n    min_p: -0.1\n",
+            "llama:\n  sampling:\n    repeat_penalty: 0\n",
         ];
         for text in invalid {
             assert!(parse_file(text).is_err(), "unexpectedly accepted: {text:?}");
@@ -451,6 +765,26 @@ mod tests {
     }
 
     #[test]
+    fn invalid_llama_parameter_env_values_are_rejected() {
+        let dir = TempDir::new();
+        let cases: [fn(&mut EnvValues); 8] = [
+            |env: &mut EnvValues| env.llama_model = Some(" ".into()),
+            |env: &mut EnvValues| env.llama_reasoning_effort = Some("turbo".into()),
+            |env: &mut EnvValues| env.llama_sampling_temperature = Some("NaN".into()),
+            |env: &mut EnvValues| env.llama_sampling_temperature = Some("-1".into()),
+            |env: &mut EnvValues| env.llama_sampling_top_k = Some("-1".into()),
+            |env: &mut EnvValues| env.llama_sampling_top_p = Some("1.5".into()),
+            |env: &mut EnvValues| env.llama_sampling_min_p = Some("-0.1".into()),
+            |env: &mut EnvValues| env.llama_sampling_repeat_penalty = Some("0".into()),
+        ];
+        for case in cases {
+            let mut env = env();
+            case(&mut env);
+            assert!(resolve(&cli(), &env, &dir.0).is_err());
+        }
+    }
+
+    #[test]
     fn cli_parses_hierarchical_flags() {
         let parsed = Cli::try_parse_from([
             "r2d2",
@@ -462,6 +796,20 @@ mod tests {
             "http://127.0.0.1:9001/completion",
             "--llama-timeout",
             "12",
+            "--llama-model",
+            "qwen4-35b",
+            "--llama-reasoning-effort",
+            "low",
+            "--llama-sampling-temperature",
+            "0.25",
+            "--llama-sampling-top-k",
+            "40",
+            "--llama-sampling-top-p",
+            "0.9",
+            "--llama-sampling-min-p",
+            "0.05",
+            "--llama-sampling-repeat-penalty",
+            "1.1",
         ])
         .unwrap();
         assert_eq!(parsed.config, Some(PathBuf::from("custom.yaml")));
@@ -471,6 +819,13 @@ mod tests {
             Some("http://127.0.0.1:9001/completion")
         );
         assert_eq!(parsed.llama_timeout, Some(12));
+        assert_eq!(parsed.llama_model.as_deref(), Some("qwen4-35b"));
+        assert_eq!(parsed.llama_reasoning_effort.as_deref(), Some("low"));
+        assert_eq!(parsed.llama_sampling_temperature, Some(0.25));
+        assert_eq!(parsed.llama_sampling_top_k, Some(40));
+        assert_eq!(parsed.llama_sampling_top_p, Some(0.9));
+        assert_eq!(parsed.llama_sampling_min_p, Some(0.05));
+        assert_eq!(parsed.llama_sampling_repeat_penalty, Some(1.1));
     }
 
     #[test]
