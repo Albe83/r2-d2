@@ -2,7 +2,7 @@
 
 R2D2 lets LiteLLM ask a chat model running in llama.cpp to classify text, estimate a yes/no probability or assign a score. It uses the model already loaded by `llama-server`.
 
-**Status** — Implementation design and test fixtures. The server has yet to be implemented. The first target is Qwen4-35B. The service will be written in Rust. See the [Rust module guide](docs/rust.md).
+**Status** — Implementation design and test fixtures. The server has yet to be implemented. The first target is Qwen4-35B. The service will be written in Rust.
 
 ```mermaid
 sequenceDiagram
@@ -18,6 +18,10 @@ sequenceDiagram
 ```
 
 R2D2 is a standalone, stateless HTTP service. LiteLLM handles client-facing protocol conversion. R2D2 exposes one System One endpoint and calls its local llama.cpp instance directly.
+
+## Internal architecture
+
+Start with the [module map and request trace](docs/architecture.md). The [Rust guide](docs/rust.md) explains how the files, types and functions fit together.
 
 ## API contracts
 

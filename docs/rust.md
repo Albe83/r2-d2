@@ -1,14 +1,33 @@
-# Rust implementation guide
+# Reading the Rust design
 
-Start with one binary crate. Use Tokio for asynchronous I/O, Axum for the HTTP route, Serde for JSON and Reqwest for calls to llama.cpp. Keep the public types next to the handler. Keep backend wire types private to the client.
+Start with the [module map](architecture.md). The snippets here illustrate the planned code. They omit imports, field visibility and error handling where those details are outside the example.
 
-| File | Code to put there |
+## From files to modules
+
+Cargo reads `Cargo.toml` to build a package. A crate is a unit the Rust compiler builds. Our binary crate starts in `src/main.rs`. Its root declares five sibling modules:
+
+```rust
+mod decision;
+mod http;
+mod llama;
+mod prompt;
+mod systemone;
+```
+
+For example, `mod prompt;` tells the compiler to load `src/prompt.rs`. Inside `decision.rs`, `use crate::prompt::build;` brings the name `build` into scope. A module can contain several types, functions, method implementations and tests.
+
+| Rust syntax | How to read it in R2D2 |
 | --- | --- |
-| `src/main.rs` | Read configuration, create one client, register the route and start the listener |
-| `src/systemone.rs` | Request, question, answer, usage and response types, plus the Axum handler |
-| `src/decision.rs` | Sequential request loop and pure answer calculation |
-| `src/prompt.rs` | Label assignment and prompt rendering |
-| `src/llama.rs` | Reusable Reqwest client, sampling parameters, token matching and usage extraction |
+| `struct` | Fields stored together, such as a label's letter and response key |
+| `enum` | One of several variants, each with its own fields |
+| `impl LlamaClient` | Methods attached to the client type |
+| `fn` | A function. Use a free function for calculations that need no object state. |
+| `pub(crate)` | Other modules in this crate may use the item. Struct fields have their own visibility. |
+| `&self`, `&str`, `&[Label]` | Borrow the client, text or a slice of labels without taking ownership |
+| `async fn`, `.await` | A call produces a future. Awaiting lets Tokio run other ready work while I/O is pending. |
+| `Result<T, E>` | A fallible operation returns a value of type T or an error of type E |
+
+See the Rust Book on [module files and visibility](https://doc.rust-lang.org/book/ch07-02-defining-modules-to-control-scope-and-privacy.html) and [methods](https://doc.rust-lang.org/book/ch05-03-method-syntax.html).
 
 ## Model the wire format directly
 
@@ -20,7 +39,7 @@ use serde::Deserialize;
 
 #[derive(Deserialize)]
 #[serde(tag = "type", rename_all = "lowercase")]
-enum Question {
+pub(crate) enum Question {
     Choice {
         instructions: String,
         criteria: IndexMap<String, Option<String>>,
@@ -37,30 +56,50 @@ enum Question {
 
 Derive `Serialize` on a matching tagged `Answer` enum. Store probabilities and scores as `f64`. Keep token counts as integers. Use an exhaustive `match` on the question so each arm produces the right answer shape.
 
-## Function boundaries
+Serde uses the JSON field `type` to select the enum variant. For example, `"type": "noul"` becomes `Question::Noul`. Use `deny_unknown_fields` on closed request types to match the public schema. Check lengths separately because deserializing a vector alone does not enforce the OpenAPI bounds.
 
-These signatures sketch the happy path. Add visibility and error types when implementing the modules.
+## Read the call sites
+
+These are signature sketches for the successful path. The HTTP call will return a `Result` in the implementation.
 
 ```rust
 // prompt.rs
-fn build(state: &str, question: &Question) -> (String, Vec<Label>)
+pub(crate) struct Label {
+    pub(crate) letter: char,
+    pub(crate) key: String,
+}
+pub(crate) fn build(state: &str, question: &Question) -> (String, Vec<Label>)
 
-// llama.rs, on a concrete LlamaClient
-async fn read(&self, model: &str, prompt: &str, labels: &[Label]) -> Observation
+// llama.rs
+pub(crate) struct Observation {
+    pub(crate) probabilities: HashMap<char, f64>,
+    pub(crate) input_tokens: u64,
+    pub(crate) output_tokens: u64,
+}
+impl LlamaClient {
+    pub(crate) async fn read(&self, model: &str, prompt: &str, labels: &[Label]) -> Observation
+}
 
 // decision.rs
-fn evaluate(question: &Question, labels: &[Label], obs: &Observation) -> Answer
-async fn decide(client: &LlamaClient, request: Request) -> Response
+fn evaluate(question: &Question, labels: &[Label], p: &HashMap<char, f64>) -> Answer
+pub(crate) async fn decide(client: &LlamaClient, request: Request) -> Response
 ```
 
-The request owns the state and questions. Borrow the state as `&str` on each iteration to avoid copying it before rendering. Keep the label vector alive across the HTTP await. Both the client and evaluator borrow the same slice.
+The body of the loop in `decide` connects the modules:
 
-Use Axum state to share the client. A [Reqwest client](https://docs.rs/reqwest/latest/reqwest/struct.Client.html) already shares its connection pool across clones. No per-request client construction or global mutex is needed.
+```rust
+for (id, question) in request.questions {
+    let (text, labels) = prompt::build(&request.state, &question);
+    let obs = client.read(&request.model, &text, &labels).await;
+    let answer = evaluate(&question, &labels, &obs.probabilities);
+    answers.insert(id, answer);
+    usage.input_tokens += obs.input_tokens;
+    usage.output_tokens += obs.output_tokens;
+}
+```
 
-## First implementation sequence
+The loop takes ownership of each ID and question. It can still borrow the other request fields. The label vector stays alive across the await. Inserting the ID into the answer map moves it there without a clone. At the end of each iteration the temporary prompt and observation drop out of scope.
 
-1. Deserialize the request fixture and test the three variants with `cargo test`.
-2. Build the labels and evaluate the synthetic observations. Compare with the response fixture.
-3. Confirm the [llama.cpp readout](llama-cpp.md) and save a sanitized wire sample for the parser test.
-4. Exercise the handler against a local HTTP stub with the concrete client. Set the client base URL to the stub in that test.
-5. Replay the same request through LiteLLM against a live server. Compare shape and invariants, not synthetic numeric values.
+The [Reqwest client](https://docs.rs/reqwest/latest/reqwest/struct.Client.html) owns a shared connection pool. Cloning the client handle for Axum state reuses that pool. Derive `Clone` on the wrapper when all its fields support cloning.
+
+See the [implementation checkpoints](architecture.md#first-implementation-checkpoints) for where each test belongs.
