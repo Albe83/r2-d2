@@ -636,7 +636,13 @@ class MetricAndEvaluationTests(unittest.TestCase):
             self.assertIsNotNone(paired["accuracy_old_label"]["bootstrap"]["ci95_low"])
             self.assertAlmostEqual(overall["paired_flip"]["delta_b_minus_a"], 1.0 / 4.0)
             self.assertIsNotNone(overall["paired_flip"]["bootstrap"]["ci95_low"])
+            self.assertIn("winner_frequency_by_displayed_position", overall["stability"])
+            self.assertIn("mean_probability_old_label_by_position", overall["stability"])
             self.assertIn("Paired canonical accuracy", (output / "report.md").read_text(encoding="utf-8"))
+            self.assertIn(
+                "Winner frequency by displayed position",
+                (output / "report.md").read_text(encoding="utf-8"),
+            )
             self.assertIn("Flags: regressions", (output / "report.md").read_text(encoding="utf-8"))
             self.assertTrue((output / "comparison.json").exists())
 

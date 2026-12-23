@@ -271,6 +271,38 @@ def _scope_comparison(groups_a, groups_b, suite, samples, seed):
             stability_a["pairwise_jsd_max"], stability_b["pairwise_jsd_max"]
         ),
     }
+    winner_frequency = {}
+    winner_a = stability_a["winner_frequency_by_displayed_position"]
+    winner_b = stability_b["winner_frequency_by_displayed_position"]
+    for position in sorted(set(winner_a) | set(winner_b)):
+        row_a = winner_a.get(position, {"count": 0, "fraction": 0.0})
+        row_b = winner_b.get(position, {"count": 0, "fraction": 0.0})
+        winner_frequency[position] = {
+            "count": _diff(row_a["count"], row_b["count"]),
+            "fraction": _diff(row_a["fraction"], row_b["fraction"]),
+        }
+    old_probability = {}
+    old_a = stability_a["mean_probability_old_label_by_position"]
+    old_b = stability_b["mean_probability_old_label_by_position"]
+    for position in sorted(set(old_a) | set(old_b)):
+        row_a = old_a.get(position)
+        row_b = old_b.get(position)
+        old_probability[position] = {
+            "count": _diff(
+                row_a["count"] if row_a else 0,
+                row_b["count"] if row_b else 0,
+            ),
+            "weighted_fraction": _diff(
+                row_a["weight"] if row_a else 0.0,
+                row_b["weight"] if row_b else 0.0,
+            ),
+            "mean_probability": _diff(
+                row_a["mean_probability"] if row_a else None,
+                row_b["mean_probability"] if row_b else None,
+            ),
+        }
+    stability["winner_frequency_by_displayed_position"] = winner_frequency
+    stability["mean_probability_old_label_by_position"] = old_probability
 
     failures = {
         "valid_predictions": _diff(
@@ -618,6 +650,35 @@ def write_report(path, comparison):
             f"{_metric_pair(stability['pairwise_jsd_max'])} | "
             f"{_metric_pair(stability['winner_disagreement_fraction_mean'])} |"
         )
+
+    lines.append("")
+    lines.append("## Winner frequency by displayed position and subset (A / B / delta)")
+    lines.append("")
+    lines.append("Note: profile variants change multiple textual elements; do not attribute differences solely to instruction position.")
+    lines.append("")
+    lines.append("| Scope | Position | Count A / B / delta | Weighted fraction A / B / delta |")
+    lines.append("| --- | --- | --- | --- |")
+    for name, scope in scopes.items():
+        positions = scope["stability"]["winner_frequency_by_displayed_position"]
+        for position, row in positions.items():
+            lines.append(
+                f"| {name} | {position} | {_metric_pair(row['count'])} | "
+                f"{_metric_pair(row['fraction'])} |"
+            )
+
+    lines.append("")
+    lines.append("## Mean probability of old_label by displayed position and subset (A / B / delta)")
+    lines.append("")
+    lines.append("| Scope | Position | Count A / B / delta | Weight A / B / delta | Mean probability A / B / delta |")
+    lines.append("| --- | --- | --- | --- | --- |")
+    for name, scope in scopes.items():
+        positions = scope["stability"]["mean_probability_old_label_by_position"]
+        for position, row in positions.items():
+            lines.append(
+                f"| {name} | {position} | {_metric_pair(row['count'])} | "
+                f"{_metric_pair(row['weighted_fraction'])} | "
+                f"{_metric_pair(row['mean_probability'])} |"
+            )
 
     lines.append("")
     lines.append("## Failures (A / B / delta)")

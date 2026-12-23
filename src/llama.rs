@@ -343,22 +343,10 @@ mod tests {
                 &request.state,
                 question,
             );
-            let (new_text, new_labels) = crate::prompt::build(
-                crate::prompt::PromptProfile::ColeV1,
-                &request.state,
-                question,
-            );
             let old_pairs: Vec<_> = old_labels
                 .iter()
                 .map(|label| (label.letter, label.key.as_str()))
                 .collect();
-            let new_pairs: Vec<_> = new_labels
-                .iter()
-                .map(|label| (label.letter, label.key.as_str()))
-                .collect();
-            assert_eq!(old_pairs, new_pairs);
-            assert_ne!(old_text, new_text);
-
             let old_body = chat_body(
                 &old_text,
                 &old_labels,
@@ -367,17 +355,32 @@ mod tests {
                 ReasoningEffort::None,
                 &SamplingConfig::default(),
             );
-            let new_body = chat_body(
-                &new_text,
-                &new_labels,
-                100,
-                "qwen4-35b",
-                ReasoningEffort::None,
-                &SamplingConfig::default(),
-            );
-            let mut expected = old_body.clone();
-            expected["messages"][0]["content"] = json!(new_text);
-            assert_eq!(new_body, expected);
+            for profile in [
+                crate::prompt::PromptProfile::ColeV1,
+                crate::prompt::PromptProfile::ColibriV1,
+                crate::prompt::PromptProfile::ColibriV2,
+            ] {
+                let (new_text, new_labels) =
+                    crate::prompt::build(profile, &request.state, question);
+                let new_pairs: Vec<_> = new_labels
+                    .iter()
+                    .map(|label| (label.letter, label.key.as_str()))
+                    .collect();
+                assert_eq!(old_pairs, new_pairs);
+                assert_ne!(old_text, new_text);
+
+                let new_body = chat_body(
+                    &new_text,
+                    &new_labels,
+                    100,
+                    "qwen4-35b",
+                    ReasoningEffort::None,
+                    &SamplingConfig::default(),
+                );
+                let mut expected = old_body.clone();
+                expected["messages"][0]["content"] = json!(new_text);
+                assert_eq!(new_body, expected);
+            }
         }
     }
 

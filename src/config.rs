@@ -664,6 +664,23 @@ mod tests {
         let cli_result = resolve(&from_cli, &from_env_values, &dir.0).unwrap();
         assert_eq!(cli_result.prompt.profile, PromptProfile::ColeV1);
 
+        for (name, expected) in [
+            ("r2d2-v1", PromptProfile::R2d2V1),
+            ("cole-v1", PromptProfile::ColeV1),
+            ("colibri-v1", PromptProfile::ColibriV1),
+            ("colibri-v2", PromptProfile::ColibriV2),
+        ] {
+            let mut profile_cli = cli();
+            profile_cli.prompt_profile = Some(name.into());
+            assert_eq!(
+                resolve(&profile_cli, &env(), &dir.0)
+                    .unwrap()
+                    .prompt
+                    .profile,
+                expected
+            );
+        }
+
         let mut bad_cli = cli();
         bad_cli.prompt_profile = Some("prompt-v2".into());
         assert!(resolve(&bad_cli, &env(), &dir.0).is_err());

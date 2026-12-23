@@ -338,13 +338,111 @@ mod tests {
     }
 
     #[test]
+    fn colibri_v1_incident_prompts_are_exact() {
+        let request: Request =
+            serde_json::from_str(include_str!("../examples/request.json")).unwrap();
+        request.validate().unwrap();
+        let state = "The production Kubernetes cluster is unreachable.";
+        let expected = [
+            (
+                "routing",
+                "Which team should handle the incident?",
+                "A. sre: Infrastructure and reliability\nB. developer: Application development\nC. helpdesk: End user support",
+                vec!["sre", "developer", "helpdesk"],
+            ),
+            (
+                "urgent",
+                "Does the incident require immediate attention?",
+                "A. Yes\nB. No",
+                vec!["true", "false"],
+            ),
+            (
+                "severity",
+                "Rate the severity of the incident.",
+                "A. Low\nB. Medium\nC. High\nD. Critical",
+                vec!["0", "1", "2", "3"],
+            ),
+        ];
+        for (id, instructions, options, keys) in expected {
+            let (text, labels) = build(
+                PromptProfile::ColibriV1,
+                &request.state,
+                &request.questions[id],
+            );
+            assert_eq!(
+                text,
+                format!(
+                    "{state}\n\n{instructions}\n\nOptions:\n{options}\n\nAnswer with one letter only."
+                )
+            );
+            assert!(!text.ends_with('\n'));
+            assert_eq!(labels.len(), keys.len());
+            for ((label, key), letter) in labels.iter().zip(keys).zip('A'..='Z') {
+                assert_eq!((label.letter, label.key.as_str()), (letter, key));
+            }
+        }
+    }
+
+    #[test]
+    fn colibri_v2_incident_prompts_are_exact() {
+        let request: Request =
+            serde_json::from_str(include_str!("../examples/request.json")).unwrap();
+        request.validate().unwrap();
+        let state = "The production Kubernetes cluster is unreachable.";
+        let expected = [
+            (
+                "routing",
+                "Which team should handle the incident?",
+                "A. sre: Infrastructure and reliability\nB. developer: Application development\nC. helpdesk: End user support",
+                vec!["sre", "developer", "helpdesk"],
+            ),
+            (
+                "urgent",
+                "Does the incident require immediate attention?",
+                "A. Yes\nB. No",
+                vec!["true", "false"],
+            ),
+            (
+                "severity",
+                "Rate the severity of the incident.",
+                "A. Low\nB. Medium\nC. High\nD. Critical",
+                vec!["0", "1", "2", "3"],
+            ),
+        ];
+        for (id, instructions, options, keys) in expected {
+            let (text, labels) = build(
+                PromptProfile::ColibriV2,
+                &request.state,
+                &request.questions[id],
+            );
+            assert_eq!(
+                text,
+                format!(
+                    "{state}\n\n{instructions}\n\nSelect exactly one option.\nRespond only with its corresponding letter.\n\n{options}\n\nAnswer:"
+                )
+            );
+            assert!(!text.ends_with('\n'));
+            assert_eq!(labels.len(), keys.len());
+            for ((label, key), letter) in labels.iter().zip(keys).zip('A'..='Z') {
+                assert_eq!((label.letter, label.key.as_str()), (letter, key));
+            }
+        }
+    }
+
+    #[test]
     fn profiles_share_label_mappings_for_every_fixture() {
         let example: Request =
             serde_json::from_str(include_str!("../examples/request.json")).unwrap();
         for question in example.questions.values() {
             let (_, old_labels) = build(PromptProfile::R2d2V1, &example.state, question);
-            let (_, new_labels) = build(PromptProfile::ColeV1, &example.state, question);
-            assert_eq!(label_pairs(&old_labels), label_pairs(&new_labels));
+            for profile in [
+                PromptProfile::ColeV1,
+                PromptProfile::ColibriV1,
+                PromptProfile::ColibriV2,
+            ] {
+                let (_, new_labels) = build(profile, &example.state, question);
+                assert_eq!(label_pairs(&old_labels), label_pairs(&new_labels));
+            }
         }
         for (json, key) in [
             (include_str!("../tests/cases/choice-first.json"), "queue"),
@@ -357,8 +455,14 @@ mod tests {
             let request = fixture(json);
             let question = &request.questions[key];
             let (_, old_labels) = build(PromptProfile::R2d2V1, &request.state, question);
-            let (_, new_labels) = build(PromptProfile::ColeV1, &request.state, question);
-            assert_eq!(label_pairs(&old_labels), label_pairs(&new_labels), "{key}");
+            for profile in [
+                PromptProfile::ColeV1,
+                PromptProfile::ColibriV1,
+                PromptProfile::ColibriV2,
+            ] {
+                let (_, new_labels) = build(profile, &request.state, question);
+                assert_eq!(label_pairs(&old_labels), label_pairs(&new_labels), "{key}");
+            }
         }
     }
 
@@ -369,7 +473,12 @@ mod tests {
             (include_str!("../tests/cases/choice-last.json"), 'B'),
         ] {
             let request = fixture(json);
-            for profile in [PromptProfile::R2d2V1, PromptProfile::ColeV1] {
+            for profile in [
+                PromptProfile::R2d2V1,
+                PromptProfile::ColeV1,
+                PromptProfile::ColibriV1,
+                PromptProfile::ColibriV2,
+            ] {
                 let (text, labels) = build(profile, &request.state, &request.questions["queue"]);
                 let zulu = labels.iter().find(|row| row.key == "zulu").unwrap();
                 assert_eq!(zulu.letter, letter);
@@ -415,18 +524,34 @@ mod tests {
     #[test]
     fn last_choice_reaches_z() {
         let request = fixture(include_str!("../tests/cases/choice-26.json"));
-        for profile in [PromptProfile::R2d2V1, PromptProfile::ColeV1] {
+        for profile in [
+            PromptProfile::R2d2V1,
+            PromptProfile::ColeV1,
+            PromptProfile::ColibriV1,
+            PromptProfile::ColibriV2,
+        ] {
             let (text, labels) = build(profile, &request.state, &request.questions["target"]);
             assert_eq!(labels.len(), 26);
             assert_eq!(labels[25].letter, 'Z');
             assert_eq!(labels[25].key, "queue-26");
-            if profile == PromptProfile::R2d2V1 {
-                assert!(text.ends_with("Z. queue-26\n\nAnswer:"));
-            } else {
-                assert!(text.contains("\nZ. queue-26\n"));
-                assert!(text.ends_with(
-                    "Answer with the letter of the option that fits best (A to Z) only."
-                ));
+            match profile {
+                PromptProfile::R2d2V1 => {
+                    assert!(text.ends_with("Z. queue-26\n\nAnswer:"));
+                }
+                PromptProfile::ColeV1 => {
+                    assert!(text.contains("\nZ. queue-26\n"));
+                    assert!(text.ends_with(
+                        "Answer with the letter of the option that fits best (A to Z) only."
+                    ));
+                }
+                PromptProfile::ColibriV1 => {
+                    assert!(text.contains("\nZ. queue-26\n"));
+                    assert!(text.ends_with("Answer with one letter only."));
+                }
+                PromptProfile::ColibriV2 => {
+                    assert!(text.contains("\nZ. queue-26\n"));
+                    assert!(text.ends_with("Answer:"));
+                }
             }
         }
     }
@@ -434,7 +559,12 @@ mod tests {
     #[test]
     fn shared_state_preserves_unicode_without_sibling_questions() {
         let request = fixture(include_str!("../tests/cases/mixed-unicode.json"));
-        for profile in [PromptProfile::R2d2V1, PromptProfile::ColeV1] {
+        for profile in [
+            PromptProfile::R2d2V1,
+            PromptProfile::ColeV1,
+            PromptProfile::ColibriV1,
+            PromptProfile::ColibriV2,
+        ] {
             let (text, _) = build(profile, &request.state, &request.questions["coda/IT"]);
             assert!(text.contains(&request.state));
             assert!(text.contains("B. reti"));
@@ -474,5 +604,16 @@ mod tests {
         assert!(old_text.contains(&format!(
             "State:\n{state}\n\nQuestion:\n\n\nOptions:\nA. {{key}} - value\nwith {{braces}}\nB. plain\n\nAnswer:"
         )));
+
+        let (colibri_v1, _) = build(PromptProfile::ColibriV1, state, &question);
+        assert_eq!(
+            colibri_v1,
+            "Line {one}\nLine \"two\" {nested: {value}}\n\nOptions:\nA. {key}: value\nwith {braces}\nB. plain\n\nAnswer with one letter only."
+        );
+        let (colibri_v2, _) = build(PromptProfile::ColibriV2, state, &question);
+        assert_eq!(
+            colibri_v2,
+            "Line {one}\nLine \"two\" {nested: {value}}\n\nSelect exactly one option.\nRespond only with its corresponding letter.\n\nA. {key}: value\nwith {braces}\nB. plain\n\nAnswer:"
+        );
     }
 }
