@@ -41,9 +41,9 @@ impl From<reqwest::Error> for ReadError {
 }
 
 impl LlamaClient {
-    pub(crate) fn new(endpoint: Url) -> Result<Self, reqwest::Error> {
+    pub(crate) fn new(endpoint: Url, timeout: Duration) -> Result<Self, reqwest::Error> {
         let http = Client::builder()
-            .timeout(Duration::from_secs(30))
+            .timeout(timeout)
             .redirect(reqwest::redirect::Policy::none())
             .retry(reqwest::retry::never())
             .build()?;

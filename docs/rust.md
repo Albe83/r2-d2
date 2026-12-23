@@ -6,7 +6,7 @@ Start with the [module map](architecture.md). The snippets here illustrate the p
 
 Cargo reads `Cargo.toml` to build a package. A crate is a unit the Rust compiler builds. Our binary crate starts in `src/main.rs`. Cargo discovers this executable automatically. The package has no library target. The entry point starts Tokio, binds the listener and serves the Axum router.
 
-The [manifest](../Cargo.toml) declares six direct dependencies for the first request path.
+The [manifest](../Cargo.toml) declares nine direct dependencies.
 
 | Dependency | Use |
 | --- | --- |
@@ -16,10 +16,14 @@ The [manifest](../Cargo.toml) declares six direct dependencies for the first req
 | Serde | Derive serialization and deserialization on Rust types |
 | serde_json | Preserve input key order through the initial JSON shape check |
 | IndexMap | Preserve the received order of criteria when assigning letters |
+| clap | Parse hierarchical command-line arguments |
+| serde_yaml | Read the YAML configuration file |
+| jsonschema | Validate the YAML configuration against the committed schema |
 
-The entry point declares these modules. All five modules participate in a successful request.
+The entry point declares these modules. All six modules participate in a successful run.
 
 ```rust
+mod config;
 mod decision;
 mod http;
 mod llama;

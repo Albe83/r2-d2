@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Albe83/r2-d2/config.schema.json",
+  "title": "R2D2 configuration",
+  "description": "Configuration file for the R2D2 service. Command line arguments and environment variables override these values.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "server": {
+      "type": "object",
+      "description": "HTTP listener settings.",
+      "additionalProperties": false,
+      "properties": {
+        "listen": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Listen address, for example 127.0.0.1:8080 or 0.0.0.0:8082."
+        }
+      }
+    },
+    "llama": {
+      "type": "object",
+      "description": "Native llama.cpp completion backend settings.",
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^http://[^/?#]+",
+          "description": "Full HTTP endpoint of the llama.cpp completion API, including its path."
+        },
+        "timeout": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Timeout in seconds for each backend call."
+        }
+      }
+    }
+  }
+}

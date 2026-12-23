@@ -27,12 +27,25 @@ curl -i http://127.0.0.1:8080/v1/systemone \
 
 Expect [three answers](examples/response.json) and usage of 254 input tokens and 3 output tokens. The mock only recognizes fixture prompts. An unknown prompt causes a backend rejection and HTTP 502 from R2D2.
 
-| Variable | Default | Meaning |
-| --- | --- | --- |
-| `R2D2_LISTEN` | `127.0.0.1:8080` | Rust listener outside the container |
-| `R2D2_LLAMA_URL` | `http://127.0.0.1:8081/completion` | Full HTTP endpoint, including path |
+Configuration comes from a YAML file, environment variables and command-line arguments. Precedence is command line, then environment, then YAML, then built-in defaults, field by field.
 
-R2D2 returns the caller's model alias. The configured URL selects the server and its loaded model. The client sends the plain prompt with a one-letter grammar, waits up to 30 seconds per question and never retries. It does not apply the Qwen chat template or change reasoning settings. Verify those details before using a live model.
+```yaml
+server:
+  listen: 127.0.0.1:8080
+llama:
+  url: http://127.0.0.1:8081/completion
+  timeout: 30
+```
+
+| YAML | Environment | Argument | Default | Meaning |
+| --- | --- | --- | --- | --- |
+| `server.listen` | `R2D2_SERVER_LISTEN` | `--server-listen` | `127.0.0.1:8080` | Rust listener outside the container |
+| `llama.url` | `R2D2_LLAMA_URL` | `--llama-url` | `http://127.0.0.1:8081/completion` | Full HTTP endpoint, including path |
+| `llama.timeout` | `R2D2_LLAMA_TIMEOUT` | `--llama-timeout` | `30` | Backend timeout per question in seconds |
+
+The file is validated against [config.schema.json](config.schema.json). `--config PATH` overrides `R2D2_CONFIG`, which overrides `./r2d2.yaml`. A missing default file is ignored; a missing explicit file or an invalid configuration stops startup.
+
+R2D2 returns the caller's model alias. The configured URL selects the server and its loaded model. The client sends the plain prompt with a one-letter grammar, waits up to the configured timeout (30 seconds by default) per question and never retries. It does not apply the Qwen chat template or change reasoning settings. Verify those details before using a live model.
 
 ## Verify the build
 
@@ -78,7 +91,7 @@ With the mock listening on the Linux host loopback address, build from the repos
 ```sh
 podman build -f Containerfile -t localhost/r2d2:0.1.0 .
 podman run --rm --name r2d2 --read-only --cap-drop=ALL \
-  --network host -e R2D2_LISTEN=127.0.0.1:8082 localhost/r2d2:0.1.0
+  --network host -e R2D2_SERVER_LISTEN=127.0.0.1:8082 localhost/r2d2:0.1.0
 ```
 
 From another terminal, submit the example to the container.
@@ -88,7 +101,7 @@ curl -i http://127.0.0.1:8082/v1/systemone \
   -H 'Content-Type: application/json' --data-binary @examples/request.json
 ```
 
-The image defaults to `0.0.0.0:8082`. This example shares the host network and restricts the listener to loopback. In a Podman pod, R2D2 and llama.cpp share loopback. Set `R2D2_LLAMA_URL` to the actual in-pod completion endpoint. For separate network namespaces, use a reachable backend address instead of localhost.
+The image ships `/etc/r2d2/r2d2.yaml` with `server.listen: 0.0.0.0:8082` and uses it as the default `./r2d2.yaml` in its working directory. This example shares the host network and restricts the listener to loopback through `R2D2_SERVER_LISTEN`. In a Podman pod, R2D2 and llama.cpp share loopback. Set `R2D2_LLAMA_URL` to the actual in-pod completion endpoint. For separate network namespaces, use a reachable backend address instead of localhost. Mount a different file over `/etc/r2d2/r2d2.yaml`, pass `--config PATH`, or use environment variables and arguments to override the file.
 
 ## Internal architecture
 

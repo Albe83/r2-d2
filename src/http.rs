@@ -74,7 +74,11 @@ mod tests {
     async fn start() -> (reqwest::Client, String) {
         let socket = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
         let url = format!("http://{}/v1/systemone", socket.local_addr().unwrap());
-        let backend = LlamaClient::new("http://127.0.0.1:1/completion".parse().unwrap()).unwrap();
+        let backend = LlamaClient::new(
+            "http://127.0.0.1:1/completion".parse().unwrap(),
+            std::time::Duration::from_secs(30),
+        )
+        .unwrap();
         tokio::spawn(async move { axum::serve(socket, router(backend)).await.unwrap() });
         (reqwest::Client::new(), url)
     }

@@ -58,7 +58,7 @@ def main():
 def run(port):
     server = subprocess.Popen(
         [ROOT / "target/debug/r2d2"],
-        env=dict(os.environ, R2D2_LISTEN="127.0.0.1:0",
+        env=dict(os.environ, R2D2_SERVER_LISTEN="127.0.0.1:0",
                  R2D2_LLAMA_URL=f"http://127.0.0.1:{port}/completion"),
         stderr=subprocess.PIPE,
         text=True,

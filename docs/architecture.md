@@ -6,7 +6,8 @@ One Cargo package builds one executable named `r2d2`. This is the design for the
 
 | File | Responsibility | Main items |
 | --- | --- | --- |
-| `src/main.rs` | Read the listen address, backend URL. Build the client once, create the router and start the Tokio server. | `main` |
+| `src/config.rs` | Resolve configuration from CLI, environment and YAML in that order, validate the file against the embedded schema and produce the effective settings. | `load`, `Config` |
+| `src/main.rs` | Load the configuration. Build the client once, create the router and start the Tokio server. | `main` |
 | `src/http.rs` | Bind the single POST route. Decode the body with Axum, call the request loop and serialize its answer. | `router`, private `handle` |
 | `src/systemone.rs` | Describe the input and output JSON directly with Serde. Check the text profile and criteria counts. | `Request`, `Question`, `Response`, `Answer`, `Usage` |
 | `src/decision.rs` | Run one question at a time, accumulate usage and assemble the response. Keep the arithmetic in a separate pure function. | `decide`, private `evaluate` |

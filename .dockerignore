@@ -1,5 +1,8 @@
 **
 !Cargo.toml
 !Cargo.lock
+!config.schema.json
 !src/
 !src/**
+!container/
+!container/r2d2.yaml
