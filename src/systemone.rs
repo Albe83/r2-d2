@@ -7,7 +7,6 @@ use serde::{Deserialize, Serialize};
 #[serde(deny_unknown_fields)]
 pub(crate) struct Request {
     pub(crate) model: String,
-    #[expect(dead_code, reason = "The stub ignores the state text")]
     pub(crate) state: String,
     pub(crate) questions: IndexMap<String, Question>,
 }
@@ -16,17 +15,14 @@ pub(crate) struct Request {
 #[serde(tag = "type", rename_all = "lowercase", deny_unknown_fields)]
 pub(crate) enum Question {
     Choice {
-        #[expect(dead_code, reason = "The stub ignores instructions")]
         instructions: String,
         // The received order determines the letters assigned to options.
         criteria: IndexMap<String, Option<String>>,
     },
     Noul {
-        #[expect(dead_code, reason = "The stub ignores instructions")]
         instructions: String,
     },
     Score {
-        #[expect(dead_code, reason = "The stub ignores instructions")]
         instructions: String,
         criteria: Vec<String>,
     },
@@ -84,55 +80,5 @@ impl Request {
             }
         }
         Ok(())
-    }
-
-    /// Echo the request shape with fixed answers, without interpreting the text.
-    pub(crate) fn stub_response(self) -> Response {
-        Response {
-            model: self.model,
-            answers: self
-                .questions
-                .into_iter()
-                .map(|(id, q)| (id, q.stub_answer()))
-                .collect(),
-            usage: Usage::default(),
-        }
-    }
-}
-
-impl Question {
-    fn stub_answer(self) -> Answer {
-        match self {
-            Self::Noul { .. } => Answer::Noul { noul: 0.5 },
-            Self::Choice { criteria, .. } => {
-                let choice = criteria.first().expect("validated choice").0.clone();
-                let probabilities = criteria
-                    .into_keys()
-                    .map(|key| {
-                        let p = if key == choice { 1.0 } else { 0.0 };
-                        (key, p)
-                    })
-                    .collect();
-                Answer::Choice {
-                    choice,
-                    probabilities,
-                    confidence: 1.0,
-                }
-            }
-            Self::Score { criteria, .. } => {
-                let mut legend = IndexMap::new();
-                let mut probabilities = IndexMap::new();
-                for (i, level) in criteria.into_iter().enumerate() {
-                    legend.insert(i.to_string(), level);
-                    probabilities.insert(i.to_string(), if i == 0 { 1.0 } else { 0.0 });
-                }
-                Answer::Score {
-                    score: 0.0,
-                    legend,
-                    probabilities,
-                    confidence: 1.0,
-                }
-            }
-        }
     }
 }

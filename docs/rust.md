@@ -73,7 +73,9 @@ Serde uses the JSON field `type` to select the enum variant. For example, `"type
 
 ## Read the call sites
 
-These signatures show the module boundaries. The two async stubs return `NotImplemented`. The evaluator and loop below are planned.
+The current `fn decide(request: Request) -> Response` is synchronous. It calls `prompt::build` for each question. In `let (_text, labels) = ...`, the underscore marks the rendered string as intentionally unused. The labels feed the fixed answers.
+
+The signatures below show the planned transition to asynchronous inference. Only `LlamaClient::read` is currently an async stub.
 
 ```rust
 // prompt.rs

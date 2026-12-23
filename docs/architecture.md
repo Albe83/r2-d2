@@ -1,6 +1,6 @@
 # Internal architecture
 
-One Cargo package builds one executable named `r2d2`. This is the design for the first successful request. The HTTP server validates requests and returns fixed answers from `systemone.rs`. The decision loop, prompt builder and llama.cpp client remain disconnected. The table describes the planned responsibilities. [System One](../api/systemone.yaml) defines the public JSON shape. The [request walkthrough](request-flow.md) defines the arithmetic.
+One Cargo package builds one executable named `r2d2`. This is the design for the first successful request. The HTTP handler validates the full request, then calls `decision::decide`. Each iteration calls `prompt::build` and uses its labels in `stub_answer`. The llama.cpp client remains disconnected. The table describes the planned responsibilities. [System One](../api/systemone.yaml) defines the public JSON shape. The [request walkthrough](request-flow.md) defines the arithmetic.
 
 ## Where the code goes
 
@@ -17,7 +17,7 @@ The HTTP handler and the decision loop share the same System One types. Keeping 
 
 ## Call graph
 
-Arrows represent calls, not separate processes. The dashed arrow marks the only outbound network call.
+This graph includes the planned inference and evaluation steps. Arrows represent calls within the request path. The dashed arrow marks the only outbound network call.
 
 ```mermaid
 flowchart TD

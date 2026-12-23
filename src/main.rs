@@ -1,9 +1,7 @@
-#[expect(dead_code, reason = "Module API reserved for the first implementation")]
 mod decision;
 mod http;
 #[expect(dead_code, reason = "Module API reserved for the first implementation")]
 mod llama;
-#[expect(dead_code, reason = "Module API reserved for the first implementation")]
 mod prompt;
 mod systemone;
 

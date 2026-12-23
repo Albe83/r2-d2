@@ -3,6 +3,7 @@
 use axum::{Json, Router, extract::rejection::JsonRejection, http::StatusCode, routing::post};
 use serde_json::{Value, json};
 
+use crate::decision;
 use crate::systemone::{Request, Response};
 
 pub(crate) fn router() -> Router {
@@ -29,7 +30,7 @@ async fn handle(body: Result<Json<Value>, JsonRejection>) -> Result<Json<Respons
     request
         .validate()
         .map_err(|e| error(StatusCode::UNPROCESSABLE_ENTITY, e))?;
-    Ok(Json(request.stub_response()))
+    Ok(Json(decision::decide(request)))
 }
 
 #[cfg(test)]
