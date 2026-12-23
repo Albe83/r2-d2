@@ -19,6 +19,7 @@ if str(BENCH_DIR) not in sys.path:
     sys.path.insert(0, str(BENCH_DIR))
 
 import benchlib  # noqa: E402
+import compare  # noqa: E402
 import evaluate  # noqa: E402
 import run  # noqa: E402
 
@@ -426,15 +427,20 @@ class ValidationAndExecutionTests(unittest.TestCase):
         args = SimpleNamespace(
             suite="smoke", seed=42, endpoint="http://user:secret@127.0.0.1:8082/v1/systemone?x=1",
             model="m", timeout=30.0, run_id="r", template_version=benchlib.TEMPLATE_VERSION,
-            backend_build="unknown", quantization="unknown", sampling="unknown",
+            backend_build="unknown", quantization="unknown", sampling="unknown", prompt_profile="prompt-v1",
         )
         lock, files = benchlib.load_lock()
         plan_bytes = b"{}\n"
         manifest = run.make_manifest(args, plan_bytes, 1, lock, files)
         self.assertEqual(manifest["endpoint"], "http://127.0.0.1:8082/v1/systemone")
+        self.assertEqual(manifest["prompt_profile"], "prompt-v1")
         run.check_resume_compatibility(manifest, copy.deepcopy(manifest))
         changed = copy.deepcopy(manifest)
         changed["seed"] = 43
+        with self.assertRaises(benchlib.ManifestError):
+            run.check_resume_compatibility(changed, manifest)
+        changed = copy.deepcopy(manifest)
+        changed["prompt_profile"] = "r2d2-v1"
         with self.assertRaises(benchlib.ManifestError):
             run.check_resume_compatibility(changed, manifest)
 
@@ -471,6 +477,7 @@ class ValidationAndExecutionTests(unittest.TestCase):
                 self.assertTrue((Path(args.output) / "plan.jsonl").exists())
                 manifest = json.loads((Path(args.output) / "manifest.json").read_text())
                 self.assertEqual(manifest["planned_count"], 28)
+                self.assertEqual(manifest["prompt_profile"], "r2d2-v1")
                 self.assertIn("raw_capture", manifest)
                 summary = evaluate.evaluate_directory(args.output)
                 self.assertEqual(summary["overall"]["counts"]["valid_predictions"], 28)
@@ -574,6 +581,74 @@ class MetricAndEvaluationTests(unittest.TestCase):
             self.assertEqual(counts["failure_rate"], 1.0 / 3.0)
             self.assertEqual(summary["overall"]["order_sensitivity"]["flip_rate"], 1.0)
             self.assertGreater(summary["overall"]["order_sensitivity"]["pairwise_jsd_mean"], 0.0)
+
+    def test_compare_runs_reports_paired_changes_bootstrap_and_plan_mismatch(self):
+        items = synthetic_items(1)
+        items["snli"][0]["old_label"] = "neutral"
+        items["snli"][0]["majority_label"] = "entailment"
+        items["snli"].append(make_item("snli", "snli-1", old_label="entailment", majority_label="entailment"))
+        items["snli"][0]["uid"] = "snli-0"
+        items["snli"][1]["uid"] = "snli-1"
+        jobs = benchlib.build_plan(items, "repeat", 42, "test-model")
+        predictions_a = []
+        predictions_b = []
+        for job in jobs:
+            keys = job["reference"]["canonical_keys"]
+            old_label = job["reference"]["old_label"]
+            majority_label = job["reference"]["majority_label"]
+            choice_a = old_label
+            choice_b = choice_a
+            if job["subset"] == "snli" and job["uid"] == "snli-0":
+                choice_b = majority_label
+            elif job["subset"] == "snli" and job["uid"] == "snli-1" and job["repeat_index"] % 2 == 1:
+                choice_b = next(key for key in keys if key != old_label)
+            for choice, destination in ((choice_a, predictions_a), (choice_b, predictions_b)):
+                probabilities = {
+                    key: (0.8 if key == choice else 0.2 / (len(keys) - 1)) for key in keys
+                }
+                destination.append(prediction_for(job, probabilities, choice))
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            directory_a = write_synthetic_run(
+                tmp / "a", "repeat", jobs, predictions_a,
+                manifest_extra={"run_id": "run-a", "prompt_profile": "r2d2-v1"},
+            )
+            directory_b = write_synthetic_run(
+                tmp / "b", "repeat", jobs, predictions_b,
+                manifest_extra={"run_id": "run-b", "prompt_profile": "prompt-v1"},
+            )
+            output = tmp / "comparison"
+            comparison = compare.compare_directories(
+                directory_a, directory_b, output_dir=output, bootstrap_samples=100, bootstrap_seed=7
+            )
+            self.assertTrue(comparison["compatibility"]["plan"]["identical"])
+            self.assertEqual(comparison["a"]["prompt_profile"], "r2d2-v1")
+            self.assertEqual(comparison["b"]["prompt_profile"], "prompt-v1")
+            overall = comparison["scopes"]["overall"]
+            paired = overall["paired_accuracy"]
+            self.assertEqual(paired["paired_items"], 4)
+            self.assertAlmostEqual(paired["accuracy_old_label"]["delta_b_minus_a"], -1.0 / 4.0)
+            self.assertAlmostEqual(paired["accuracy_majority_label"]["delta_b_minus_a"], 1.0 / 4.0)
+            self.assertEqual(paired["corrected_regressed"]["old_label"]["regressed"], 1)
+            self.assertEqual(paired["corrected_regressed"]["old_label"]["corrected"], 0)
+            self.assertEqual(paired["corrected_regressed"]["majority_label"]["corrected"], 1)
+            self.assertEqual(paired["corrected_regressed"]["majority_label"]["regressed"], 0)
+            self.assertIsNotNone(paired["accuracy_old_label"]["bootstrap"]["ci95_low"])
+            self.assertAlmostEqual(overall["paired_flip"]["delta_b_minus_a"], 1.0 / 4.0)
+            self.assertIsNotNone(overall["paired_flip"]["bootstrap"]["ci95_low"])
+            self.assertIn("Paired canonical accuracy", (output / "report.md").read_text(encoding="utf-8"))
+            self.assertIn("Flags: regressions", (output / "report.md").read_text(encoding="utf-8"))
+            self.assertTrue((output / "comparison.json").exists())
+
+            plan_path = directory_b / "plan.jsonl"
+            plan_rows = benchlib.read_json_lines(plan_path)
+            plan_rows[0]["ordered_keys"] = list(reversed(plan_rows[0]["ordered_keys"]))
+            plan_path.write_text(
+                "".join(json.dumps(row, separators=(",", ":")) + "\n" for row in plan_rows),
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                compare.compare_runs(directory_a, directory_b, bootstrap_samples=10, bootstrap_seed=1)
 
     def test_mean_probability_argmax_and_high_confidence_errors(self):
         item = make_item("snli", "err", old_label="entailment", majority_label="entailment")

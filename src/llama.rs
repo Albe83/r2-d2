@@ -332,6 +332,55 @@ mod tests {
         assert_eq!(chat_top_logprobs(&many), 520);
     }
 
+    #[test]
+    fn prompt_profiles_differ_only_in_user_message_content() {
+        let request: crate::systemone::Request =
+            serde_json::from_str(include_str!("../examples/request.json")).unwrap();
+        request.validate().unwrap();
+        for question in request.questions.values() {
+            let (old_text, old_labels) = crate::prompt::build(
+                crate::prompt::PromptProfile::R2d2V1,
+                &request.state,
+                question,
+            );
+            let (new_text, new_labels) = crate::prompt::build(
+                crate::prompt::PromptProfile::PromptV1,
+                &request.state,
+                question,
+            );
+            let old_pairs: Vec<_> = old_labels
+                .iter()
+                .map(|label| (label.letter, label.key.as_str()))
+                .collect();
+            let new_pairs: Vec<_> = new_labels
+                .iter()
+                .map(|label| (label.letter, label.key.as_str()))
+                .collect();
+            assert_eq!(old_pairs, new_pairs);
+            assert_ne!(old_text, new_text);
+
+            let old_body = chat_body(
+                &old_text,
+                &old_labels,
+                100,
+                "qwen4-35b",
+                ReasoningEffort::None,
+                &SamplingConfig::default(),
+            );
+            let new_body = chat_body(
+                &new_text,
+                &new_labels,
+                100,
+                "qwen4-35b",
+                ReasoningEffort::None,
+                &SamplingConfig::default(),
+            );
+            let mut expected = old_body.clone();
+            expected["messages"][0]["content"] = json!(new_text);
+            assert_eq!(new_body, expected);
+        }
+    }
+
     fn parse_chat(data: Value) -> Result<Observation, ChatError> {
         let labels = ['A', 'B', 'C'].map(|letter| Label {
             letter,

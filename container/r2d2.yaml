@@ -1,2 +1,4 @@
 server:
   listen: 0.0.0.0:8082
+prompt:
+  profile: r2d2-v1

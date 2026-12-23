@@ -85,7 +85,11 @@ pub(crate) struct Label {
     pub(crate) letter: char,
     pub(crate) key: String,
 }
-pub(crate) fn build(state: &str, question: &Question) -> (String, Vec<Label>)
+pub(crate) enum PromptProfile {
+    R2d2V1,
+    PromptV1,
+}
+pub(crate) fn build(profile: PromptProfile, state: &str, question: &Question) -> (String, Vec<Label>)
 
 // llama.rs
 pub(crate) struct Observation {
@@ -99,14 +103,14 @@ impl LlamaClient {
 
 // decision.rs
 fn evaluate(question: Question, labels: Vec<Label>, p: &HashMap<char, f64>) -> Answer
-pub(crate) async fn decide(client: &LlamaClient, request: Request) -> Result<Response, ReadError>
+pub(crate) async fn decide(client: &LlamaClient, profile: PromptProfile, request: Request) -> Result<Response, ReadError>
 ```
 
 Request loop in `decide` (simplified token accounting):
 
 ```rust
 for (id, question) in request.questions {
-    let (text, labels) = prompt::build(&request.state, &question);
+    let (text, labels) = prompt::build(profile, &request.state, &question);
     let obs = client.read(&text, &labels).await?;
     let answer = evaluate(question, labels, &obs.probabilities);
     answers.insert(id, answer);

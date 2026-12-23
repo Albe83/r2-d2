@@ -118,6 +118,7 @@ def make_manifest(args, plan_bytes, planned_count, lock, files):
         "backend_build": args.backend_build if args.backend_build else "unknown",
         "quantization": args.quantization if args.quantization else "unknown",
         "sampling": parse_sampling_metadata(args.sampling),
+        "prompt_profile": getattr(args, "prompt_profile", "r2d2-v1"),
     }
 
 
@@ -129,6 +130,7 @@ def check_resume_compatibility(existing, expected):
         "endpoint",
         "model",
         "template_version",
+        "prompt_profile",
         "planned_count",
         "plan_sha256",
         "dataset",
@@ -383,6 +385,12 @@ def parse_args(argv=None):
     parser.add_argument("--backend-build", default="unknown")
     parser.add_argument("--quantization", default="unknown")
     parser.add_argument("--sampling", default="unknown")
+    parser.add_argument(
+        "--prompt-profile",
+        default="r2d2-v1",
+        choices=("r2d2-v1", "prompt-v1"),
+        help="R2D2 server prompt rendering profile used for this run",
+    )
     return parser.parse_args(argv)
 
 

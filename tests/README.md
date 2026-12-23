@@ -66,7 +66,7 @@ curl -fsS http://127.0.0.1:8081/health
   curl -fsS -H 'Content-Type: application/json' --data-binary @- http://127.0.0.1:8081/v1/chat/completions
 ```
 
-The mock uses the [chat probe](../api/llama-cpp.yaml) and the existing observation files. It builds an independent index of the exact user messages expected from [prompt.rs](../src/prompt.rs). Send the message as the single `user` message content ending in `Answer:`, without a chat template or trailing newline. The case name is a CLI convenience. The HTTP client sends no test ID.
+The mock uses the [chat probe](../api/llama-cpp.yaml) and the existing observation files. It builds an independent index of the exact user messages expected from [prompt.rs](../src/prompt.rs) with the default `r2d2-v1` profile. Send the message as the single `user` message content ending in `Answer:`, without a chat template or trailing newline. The case name is a CLI convenience. The HTTP client sends no test ID.
 
 - The 11 cases contain 15 distinct prompts. Requests are repeatable in any order. Unknown prompts, incorrect grammars and mismatched `top_logprobs` budgets return 422.
 - Expect one choice with `message.content` and `logprobs.content[0].top_logprobs`. Read candidates by token. For `incident/routing`, the sampled content is B but the highest log probability belongs to A. Candidate order is A, C, B.

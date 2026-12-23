@@ -104,6 +104,8 @@ Optional metadata flags for `run.py`:
   `plan.jsonl`; skips completed job IDs, appends only missing jobs)
 - `--backend-build`, `--quantization`, `--sampling` (JSON object); unknown values
   are recorded as `"unknown"`
+- `--prompt-profile` (`r2d2-v1` default or `prompt-v1`); recorded in the manifest
+  and must match when resuming
 
 Each job is written and flushed incrementally. Non-2xx responses, malformed JSON,
 timeouts, transport errors and validation failures are preserved in the raw
@@ -114,8 +116,9 @@ on resume. `evaluate.py` is fully offline and needs only the saved directory.
 
 - `manifest.json`: schema version, run ID, UTC timestamps, git SHA/dirty flag,
   pinned dataset revision/hashes, suite, seed, sanitized endpoint, model,
-  template version, timeout, planned count, plan SHA-256, metadata fields,
-  raw capture location/size/SHA-256 and predictions file SHA-256.
+  template version, prompt profile, timeout, planned count, plan SHA-256,
+  metadata fields, raw capture location/size/SHA-256 and predictions file
+  SHA-256.
 - `plan.jsonl`: shuffled scheduled jobs with stable `job_id`, `subset`, `uid`,
   `selection_rank`, permutation/repeat index, ordered keys, letter map and
   reference fields (`old_label`, `majority_label`, `label_count`, `label_dist`,
@@ -137,6 +140,25 @@ on resume. `evaluate.py` is fully offline and needs only the saved directory.
 `benchmarks/data/` and `benchmarks/results/` are ignored. Compact baseline
 outputs for review are copied under `benchmarks/baselines/<run-id>/` without raw
 captures; their manifest records the local raw capture path/hash.
+
+## Comparing two runs (A/B)
+
+`compare.py` compares two saved runs offline. It requires identical UIDs, orders,
+letter maps and repeat counts, then reports paired changes from A to B by subset
+and overall: original and majority accuracy with corrected/regressed counts,
+flip rate, pairwise JSD, JSD to human votes, Brier, ECE, failures, prompt tokens,
+latency percentiles, wall time and repeat-overlap stability. Paired 95% bootstrap
+intervals by UID are included for accuracy and flip-rate deltas, and regressions
+or uncertain intervals are flagged. It never sends requests.
+
+```sh
+python3 benchmarks/compare.py \
+  --a benchmarks/results/baseline-standard \
+  --b benchmarks/results/prompt-v1-standard \
+  --output benchmarks/results/comparison-standard
+```
+
+The output directory receives `comparison.json` and `report.md`.
 
 ## Metrics and tie handling
 

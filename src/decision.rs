@@ -1,16 +1,20 @@
 //! Evaluate each question independently and preserve the original question IDs.
 
 use crate::llama::{LlamaClient, ReadError};
-use crate::prompt::{self, Label};
+use crate::prompt::{self, Label, PromptProfile};
 use crate::systemone::{Answer, Question, Request, Response, Usage};
 use indexmap::IndexMap;
 use std::collections::HashMap;
 
-pub(crate) async fn decide(client: &LlamaClient, request: Request) -> Result<Response, ReadError> {
+pub(crate) async fn decide(
+    client: &LlamaClient,
+    profile: PromptProfile,
+    request: Request,
+) -> Result<Response, ReadError> {
     let mut answers = IndexMap::with_capacity(request.questions.len());
     let mut usage = Usage::default();
     for (id, question) in request.questions {
-        let (text, labels) = prompt::build(&request.state, &question);
+        let (text, labels) = prompt::build(profile, &request.state, &question);
         let obs = client.read(&text, &labels).await?;
         answers.insert(id, evaluate(question, labels, &obs.probabilities));
         usage.input_tokens = usage

@@ -520,6 +520,7 @@ def summarize(groups, manifest):
         "model": manifest.get("model"),
         "endpoint": manifest.get("endpoint"),
         "template_version": manifest.get("template_version"),
+        "prompt_profile": manifest.get("prompt_profile", "r2d2-v1"),
         "git_sha": manifest.get("git_sha"),
         "git_dirty": manifest.get("git_dirty"),
         "dataset": manifest.get("dataset"),
@@ -616,6 +617,7 @@ def write_report(path, manifest, summary, groups):
     lines.append(f"- Model: `{manifest.get('model')}`")
     lines.append(f"- Endpoint: `{manifest.get('endpoint')}`")
     lines.append(f"- Template version: `{manifest.get('template_version')}`")
+    lines.append(f"- Prompt profile: `{manifest.get('prompt_profile', 'r2d2-v1')}`")
     lines.append(f"- Git SHA: `{manifest.get('git_sha')}` (dirty={manifest.get('git_dirty')})")
     lines.append(f"- Started: `{manifest.get('started_at')}`; finished: `{manifest.get('finished_at')}`")
     lines.append(f"- Planned jobs: `{manifest.get('planned_count')}`")

@@ -5,13 +5,23 @@ use serde_json::{Value, json};
 
 use crate::decision;
 use crate::llama::{LlamaClient, ReadError};
+use crate::prompt::PromptProfile;
 use crate::systemone::{Request, Response};
 use axum::extract::State;
 
-pub(crate) fn router(client: LlamaClient) -> Router {
+#[derive(Clone)]
+struct AppState {
+    client: LlamaClient,
+    prompt_profile: PromptProfile,
+}
+
+pub(crate) fn router(client: LlamaClient, prompt_profile: PromptProfile) -> Router {
     Router::new()
         .route("/v1/systemone", post(handle))
-        .with_state(client)
+        .with_state(AppState {
+            client,
+            prompt_profile,
+        })
 }
 
 type ApiError = (StatusCode, Json<Value>);
@@ -31,7 +41,7 @@ fn inference_error(err: ReadError) -> ApiError {
 }
 
 async fn handle(
-    State(client): State<LlamaClient>,
+    State(state): State<AppState>,
     body: Result<Json<Value>, JsonRejection>,
 ) -> Result<Json<Response>, ApiError> {
     let Json(value) = body.map_err(|e| error(e.status(), e.body_text()))?;
@@ -47,7 +57,7 @@ async fn handle(
     request
         .validate()
         .map_err(|e| error(StatusCode::UNPROCESSABLE_ENTITY, e))?;
-    decision::decide(&client, request)
+    decision::decide(&state.client, state.prompt_profile, request)
         .await
         .map(Json)
         .map_err(inference_error)
@@ -82,7 +92,11 @@ mod tests {
             sampling: crate::config::SamplingConfig::default(),
         })
         .unwrap();
-        tokio::spawn(async move { axum::serve(socket, router(backend)).await.unwrap() });
+        tokio::spawn(async move {
+            axum::serve(socket, router(backend, PromptProfile::R2d2V1))
+                .await
+                .unwrap()
+        });
         (reqwest::Client::new(), url)
     }
 

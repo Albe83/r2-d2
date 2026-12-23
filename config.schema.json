@@ -18,6 +18,19 @@
         }
       }
     },
+    "prompt": {
+      "type": "object",
+      "description": "System One user-message rendering profile.",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "type": "string",
+          "enum": ["r2d2-v1", "prompt-v1"],
+          "default": "r2d2-v1",
+          "description": "Prompt rendering profile: r2d2-v1 (control) or prompt-v1 (experimental)."
+        }
+      }
+    },
     "llama": {
       "type": "object",
       "description": "llama.cpp backend settings.",

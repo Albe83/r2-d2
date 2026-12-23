@@ -32,6 +32,8 @@ Configuration comes from a YAML file, environment variables and command-line arg
 ```yaml
 server:
   listen: 127.0.0.1:8080
+prompt:
+  profile: r2d2-v1
 llama:
   url: http://127.0.0.1:8081/v1/chat/completions
   timeout: 30
@@ -48,6 +50,7 @@ llama:
 | YAML | Environment | Argument | Default | Meaning |
 | --- | --- | --- | --- | --- |
 | `server.listen` | `R2D2_SERVER_LISTEN` | `--server-listen` | `127.0.0.1:8080` | Rust listener outside the container |
+| `prompt.profile` | `R2D2_PROMPT_PROFILE` | `--prompt-profile` | `r2d2-v1` | User-message rendering profile: `r2d2-v1` (control) or `prompt-v1` |
 | `llama.url` | `R2D2_LLAMA_URL` | `--llama-url` | `http://127.0.0.1:8081/v1/chat/completions` | Full HTTP endpoint ending in `/chat/completions` |
 | `llama.timeout` | `R2D2_LLAMA_TIMEOUT` | `--llama-timeout` | `30` | Backend timeout per question in seconds |
 | `llama.model` | `R2D2_LLAMA_MODEL` | `--llama-model` | `r2d2` | Model identifier sent to the chat route |
@@ -61,6 +64,12 @@ llama:
 The file is validated against [config.schema.json](config.schema.json). `--config PATH` overrides `R2D2_CONFIG`, which overrides `./r2d2.yaml`. A missing default file is ignored; a missing explicit file or an invalid configuration stops startup. The `llama.url` path must end with `/chat/completions`. Protocol fields required by the System One contract (`grammar`, `stream`, `logprobs`, `max_tokens`, and the internal `top_logprobs` budget) remain controlled by R2D2.
 
 R2D2 returns the caller's model alias. The configured URL selects the server and its loaded model. R2D2 calls the OpenAI-compatible chat route with the configured model and reasoning effort, a one-letter grammar, one answer token and `logprobs`, then normalizes the collected label distribution. It uses the configured sampling parameters and waits up to the configured timeout (30 seconds by default) per question; it does not retry failed HTTP calls. The server applies the model chat template.
+
+### Prompt profiles
+
+`prompt.profile` selects the text of the single user message. Unknown profiles are rejected at startup. Both profiles share the same ordered label-to-key mapping, backend payload, grammar, one-token labels and scoring. The default `r2d2-v1` renderer is unchanged and keeps all existing fixtures byte for byte.
+
+The experimental `prompt-v1` profile concatenates the literal state, two LF characters, optional non-empty instructions and a single LF, the ordered options (`A. key: description`, `A. key` when the description is absent or empty, or `A. level` for `score`), then a final instruction derived from the last option letter: `Answer with the letter of the option that fits best (A to Z) only.` for `choice` and `noul`, or `Answer with the letter of the level that fits best (A to Z) only.` for `score`. Lines use a single LF and the message has no trailing newline. `noul` keeps A → Yes → true and B → No → false. Literal UTF-8, quotes, braces and embedded newlines are preserved.
 
 ## Verify the build
 

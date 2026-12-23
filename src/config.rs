@@ -12,6 +12,8 @@ use reqwest::Url;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+use crate::prompt::PromptProfile;
+
 const SCHEMA: &str = include_str!("../config.schema.json");
 const DEFAULT_CONFIG_FILE: &str = "r2d2.yaml";
 
@@ -40,11 +42,17 @@ impl std::error::Error for ConfigError {}
 pub(crate) struct Config {
     pub(crate) server: ServerConfig,
     pub(crate) llama: LlamaConfig,
+    pub(crate) prompt: PromptConfig,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) struct ServerConfig {
     pub(crate) listen: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct PromptConfig {
+    pub(crate) profile: PromptProfile,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -117,6 +125,10 @@ struct Cli {
     #[arg(long, value_name = "PATH")]
     config: Option<PathBuf>,
 
+    /// Prompt profile: r2d2-v1 or prompt-v1 (overrides R2D2_PROMPT_PROFILE and prompt.profile)
+    #[arg(long = "prompt-profile", value_name = "PROFILE")]
+    prompt_profile: Option<String>,
+
     /// Listen address (overrides R2D2_SERVER_LISTEN and server.listen)
     #[arg(long = "server-listen", value_name = "ADDRESS")]
     server_listen: Option<String>,
@@ -179,12 +191,19 @@ struct Cli {
 struct FileConfig {
     server: Option<FileServer>,
     llama: Option<FileLlama>,
+    prompt: Option<FilePrompt>,
 }
 
 #[derive(Debug, Default, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct FileServer {
     listen: Option<String>,
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FilePrompt {
+    profile: Option<String>,
 }
 
 #[derive(Debug, Default, Deserialize)]
@@ -220,6 +239,7 @@ struct EnvValues {
     llama_sampling_top_p: Option<String>,
     llama_sampling_min_p: Option<String>,
     llama_sampling_repeat_penalty: Option<String>,
+    prompt_profile: Option<String>,
 }
 
 impl EnvValues {
@@ -236,6 +256,7 @@ impl EnvValues {
             llama_sampling_top_p: env_var("R2D2_LLAMA_SAMPLING_TOP_P")?,
             llama_sampling_min_p: env_var("R2D2_LLAMA_SAMPLING_MIN_P")?,
             llama_sampling_repeat_penalty: env_var("R2D2_LLAMA_SAMPLING_REPEAT_PENALTY")?,
+            prompt_profile: env_var("R2D2_PROMPT_PROFILE")?,
         })
     }
 }
@@ -257,8 +278,13 @@ pub(crate) fn load() -> Result<Config, ConfigError> {
 }
 
 fn resolve(cli: &Cli, env: &EnvValues, cwd: &Path) -> Result<Config, ConfigError> {
-    let FileConfig { server, llama } = load_file(cli, env, cwd)?;
+    let FileConfig {
+        server,
+        llama,
+        prompt,
+    } = load_file(cli, env, cwd)?;
     let file_listen = server.and_then(|server| server.listen);
+    let file_prompt_profile = prompt.and_then(|prompt| prompt.profile);
     let FileLlama {
         url: file_url,
         timeout: file_timeout,
@@ -402,6 +428,18 @@ fn resolve(cli: &Cli, env: &EnvValues, cwd: &Path) -> Result<Config, ConfigError
         ));
     }
 
+    let prompt_text = cli
+        .prompt_profile
+        .clone()
+        .or_else(|| env.prompt_profile.clone())
+        .or(file_prompt_profile)
+        .unwrap_or_else(|| PromptProfile::R2d2V1.as_str().to_owned());
+    let prompt_profile = PromptProfile::parse(&prompt_text).ok_or_else(|| {
+        ConfigError(format!(
+            "prompt.profile must be one of r2d2-v1 or prompt-v1, got {prompt_text:?}"
+        ))
+    })?;
+
     Ok(Config {
         server: ServerConfig { listen },
         llama: LlamaConfig {
@@ -416,6 +454,9 @@ fn resolve(cli: &Cli, env: &EnvValues, cwd: &Path) -> Result<Config, ConfigError
                 min_p,
                 repeat_penalty,
             },
+        },
+        prompt: PromptConfig {
+            profile: prompt_profile,
         },
     })
 }
@@ -544,6 +585,7 @@ mod tests {
     fn cli() -> Cli {
         Cli {
             config: None,
+            prompt_profile: None,
             server_listen: None,
             llama_url: None,
             llama_timeout: None,
@@ -602,6 +644,37 @@ mod tests {
         assert_eq!(config.llama.model, DEFAULT_LLAMA_MODEL);
         assert_eq!(config.llama.reasoning_effort, ReasoningEffort::None);
         assert_eq!(config.llama.sampling, SamplingConfig::default());
+        assert_eq!(config.prompt.profile, PromptProfile::R2d2V1);
+    }
+
+    #[test]
+    fn prompt_profile_follows_cli_env_file_precedence_and_rejects_unknown() {
+        let dir = TempDir::new();
+        dir.write("r2d2.yaml", "prompt:\n  profile: prompt-v1\n");
+        let from_file = resolve(&cli(), &env(), &dir.0).unwrap();
+        assert_eq!(from_file.prompt.profile, PromptProfile::PromptV1);
+
+        let mut from_env_values = env();
+        from_env_values.prompt_profile = Some("r2d2-v1".into());
+        let from_env = resolve(&cli(), &from_env_values, &dir.0).unwrap();
+        assert_eq!(from_env.prompt.profile, PromptProfile::R2d2V1);
+
+        let mut from_cli = cli();
+        from_cli.prompt_profile = Some("prompt-v1".into());
+        let cli_result = resolve(&from_cli, &from_env_values, &dir.0).unwrap();
+        assert_eq!(cli_result.prompt.profile, PromptProfile::PromptV1);
+
+        let mut bad_cli = cli();
+        bad_cli.prompt_profile = Some("prompt-v2".into());
+        assert!(resolve(&bad_cli, &env(), &dir.0).is_err());
+
+        let mut bad_env = env();
+        bad_env.prompt_profile = Some("prompt-v2".into());
+        assert!(resolve(&cli(), &bad_env, &dir.0).is_err());
+
+        let bad_dir = TempDir::new();
+        bad_dir.write("r2d2.yaml", "prompt:\n  profile: prompt-v2\n");
+        assert!(resolve(&cli(), &env(), &bad_dir.0).is_err());
     }
 
     #[test]
@@ -755,6 +828,9 @@ mod tests {
             "llama:\n  sampling:\n    top_p: 1.1\n",
             "llama:\n  sampling:\n    min_p: -0.1\n",
             "llama:\n  sampling:\n    repeat_penalty: 0\n",
+            "prompt:\n  profile: unknown\n",
+            "prompt:\n  unknown: true\n",
+            "prompt: prompt-v1\n",
         ];
         for text in invalid {
             assert!(parse_file(text).is_err(), "unexpectedly accepted: {text:?}");
@@ -801,7 +877,8 @@ mod tests {
     #[test]
     fn invalid_llama_parameter_env_values_are_rejected() {
         let dir = TempDir::new();
-        let cases: [fn(&mut EnvValues); 8] = [
+        let cases: [fn(&mut EnvValues); 9] = [
+            |env: &mut EnvValues| env.prompt_profile = Some("turbo".into()),
             |env: &mut EnvValues| env.llama_model = Some(" ".into()),
             |env: &mut EnvValues| env.llama_reasoning_effort = Some("turbo".into()),
             |env: &mut EnvValues| env.llama_sampling_temperature = Some("NaN".into()),
@@ -824,6 +901,8 @@ mod tests {
             "r2d2",
             "--config",
             "custom.yaml",
+            "--prompt-profile",
+            "prompt-v1",
             "--server-listen",
             "127.0.0.1:9000",
             "--llama-url",
@@ -847,6 +926,7 @@ mod tests {
         ])
         .unwrap();
         assert_eq!(parsed.config, Some(PathBuf::from("custom.yaml")));
+        assert_eq!(parsed.prompt_profile.as_deref(), Some("prompt-v1"));
         assert_eq!(parsed.server_listen.as_deref(), Some("127.0.0.1:9000"));
         assert_eq!(
             parsed.llama_url.as_deref(),
