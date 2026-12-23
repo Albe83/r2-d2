@@ -2,7 +2,26 @@
 
 R2D2 lets LiteLLM ask a chat model running in llama.cpp to classify text, estimate a yes/no probability or assign a score. It uses the model already loaded by `llama-server`.
 
-**Status** — Implementation design and test fixtures. The server has yet to be implemented. The first target is Qwen4-35B. The service will be written in Rust.
+**Status** — The Rust binary prints its name and version, then exits. The HTTP server and model calls are planned. The first target is Qwen4-35B.
+
+## Build and run
+
+Use stable Rust with Cargo and support for edition 2024. From the repository root run
+
+```sh
+cargo build --locked
+cargo run --locked
+```
+
+Expected output from the executable is `r2d2 0.1.0`. Cargo reads the package name and version from [Cargo.toml](Cargo.toml). Commit [Cargo.lock](Cargo.lock) together with dependency changes.
+
+```sh
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+```
+
+The Rust test harness starts empty. Run the [offline contract checks](api/README.md#run-the-contract-checks-from-the-repository-root) separately.
 
 ```mermaid
 sequenceDiagram

@@ -1,6 +1,6 @@
 # Internal architecture
 
-One Cargo package builds one executable named `r2d2`. This is the design for the first successful request. The source paths below are planned. [System One](../api/systemone.yaml) defines the public JSON shape. The [request walkthrough](request-flow.md) defines the arithmetic.
+One Cargo package builds one executable named `r2d2`. This is the design for the first successful request. Only the entry point exists today. The table describes the planned responsibilities. [System One](../api/systemone.yaml) defines the public JSON shape. The [request walkthrough](request-flow.md) defines the arithmetic.
 
 ## Where the code goes
 

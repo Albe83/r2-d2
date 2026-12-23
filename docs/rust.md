@@ -4,7 +4,20 @@ Start with the [module map](architecture.md). The snippets here illustrate the p
 
 ## From files to modules
 
-Cargo reads `Cargo.toml` to build a package. A crate is a unit the Rust compiler builds. Our binary crate starts in `src/main.rs`. Its root declares five sibling modules:
+Cargo reads `Cargo.toml` to build a package. A crate is a unit the Rust compiler builds. Our binary crate starts in `src/main.rs`. Cargo discovers this executable automatically. The package has no library target. The current entry point reads the package name and version at compile time with `env!`.
+
+The [manifest](../Cargo.toml) declares six direct dependencies for the first request path.
+
+| Dependency | Use |
+| --- | --- |
+| Tokio | Run asynchronous tasks and listen on a TCP socket |
+| Axum | Route HTTP/1 requests and extract JSON bodies |
+| Reqwest | Reuse an HTTP connection pool for local llama.cpp calls. TLS is disabled for this local connection. |
+| Serde | Derive serialization and deserialization on Rust types |
+| serde_json | Parse fixture files and compare JSON values |
+| IndexMap | Preserve the received order of criteria when assigning letters |
+
+Add each module declaration in `main.rs` when its source file exists. The planned set is
 
 ```rust
 mod decision;
