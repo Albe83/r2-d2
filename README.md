@@ -2,7 +2,7 @@
 
 R2D2 lets LiteLLM ask a chat model running in llama.cpp to classify text, estimate a yes/no probability or assign a score. It uses the model already loaded by `llama-server`.
 
-**Status** — The Rust binary prints its name and version, then exits. The HTTP server and model calls are planned. The first target is Qwen4-35B.
+**Status** — The Rust binary prints its name and version, then exits. The five modules define the initial signatures and data types. The router is empty. The first target is Qwen4-35B.
 
 ## Build and run
 

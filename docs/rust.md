@@ -17,7 +17,7 @@ The [manifest](../Cargo.toml) declares six direct dependencies for the first req
 | serde_json | Parse fixture files and compare JSON values |
 | IndexMap | Preserve the received order of criteria when assigning letters |
 
-Add each module declaration in `main.rs` when its source file exists. The planned set is
+The entry point declares these modules. Each temporary `#[expect(dead_code)]` marks an unused module API. Remove the attribute when connecting the module.
 
 ```rust
 mod decision;
@@ -73,7 +73,7 @@ Serde uses the JSON field `type` to select the enum variant. For example, `"type
 
 ## Read the call sites
 
-These are signature sketches for the successful path. The HTTP call will return a `Result` in the implementation.
+These signatures show the module boundaries. The two async stubs return `NotImplemented`. The evaluator and loop below are planned.
 
 ```rust
 // prompt.rs
@@ -90,20 +90,20 @@ pub(crate) struct Observation {
     pub(crate) output_tokens: u64,
 }
 impl LlamaClient {
-    pub(crate) async fn read(&self, model: &str, prompt: &str, labels: &[Label]) -> Observation
+    pub(crate) async fn read(&self, model: &str, prompt: &str, labels: &[Label]) -> Result<Observation, ReadError>
 }
 
 // decision.rs
 fn evaluate(question: &Question, labels: &[Label], p: &HashMap<char, f64>) -> Answer
-pub(crate) async fn decide(client: &LlamaClient, request: Request) -> Response
+pub(crate) async fn decide(client: &LlamaClient, request: Request) -> Result<Response, DecisionError>
 ```
 
-The body of the loop in `decide` connects the modules:
+Planned loop in `decide` once read errors can be converted to decision errors:
 
 ```rust
 for (id, question) in request.questions {
     let (text, labels) = prompt::build(&request.state, &question);
-    let obs = client.read(&request.model, &text, &labels).await;
+    let obs = client.read(&request.model, &text, &labels).await?;
     let answer = evaluate(&question, &labels, &obs.probabilities);
     answers.insert(id, answer);
     usage.input_tokens += obs.input_tokens;
