@@ -1,0 +1,577 @@
+{
+  "captured_at": "2026-12-23T18:07:16.754665+00:00",
+  "endpoint": "http://127.0.0.1:8080/v1/chat/completions",
+  "model_requested": "r2d2",
+  "reasoning_effort": "none",
+  "sampling": {
+    "temperature": 1.0,
+    "top_k": 0,
+    "top_p": 1.0,
+    "min_p": 0.0,
+    "repeat_penalty": 1.0
+  },
+  "stream": false,
+  "max_tokens": 1,
+  "logprobs": true,
+  "top_logprobs_policy": "max(100, 20 * number_of_alternatives)",
+  "cases": [
+    {
+      "id": "routing-00",
+      "source": "examples/request.json",
+      "question_id": "routing",
+      "instructions": "Which team should handle the incident?",
+      "order": [
+        "sre",
+        "developer",
+        "helpdesk"
+      ],
+      "labels": {
+        "A": "sre",
+        "B": "developer",
+        "C": "helpdesk"
+      },
+      "grammar": "root ::= [ABC]",
+      "top_logprobs": 100,
+      "request_file": "requests/routing-00.json",
+      "response_file": "responses/routing-00.json",
+      "http_status": 200
+    },
+    {
+      "id": "routing-01",
+      "source": "examples/request.json",
+      "question_id": "routing",
+      "instructions": "Which team should handle the incident?",
+      "order": [
+        "sre",
+        "helpdesk",
+        "developer"
+      ],
+      "labels": {
+        "A": "sre",
+        "B": "helpdesk",
+        "C": "developer"
+      },
+      "grammar": "root ::= [ABC]",
+      "top_logprobs": 100,
+      "request_file": "requests/routing-01.json",
+      "response_file": "responses/routing-01.json",
+      "http_status": 200
+    },
+    {
+      "id": "routing-02",
+      "source": "examples/request.json",
+      "question_id": "routing",
+      "instructions": "Which team should handle the incident?",
+      "order": [
+        "developer",
+        "sre",
+        "helpdesk"
+      ],
+      "labels": {
+        "A": "developer",
+        "B": "sre",
+        "C": "helpdesk"
+      },
+      "grammar": "root ::= [ABC]",
+      "top_logprobs": 100,
+      "request_file": "requests/routing-02.json",
+      "response_file": "responses/routing-02.json",
+      "http_status": 200
+    },
+    {
+      "id": "routing-03",
+      "source": "examples/request.json",
+      "question_id": "routing",
+      "instructions": "Which team should handle the incident?",
+      "order": [
+        "developer",
+        "helpdesk",
+        "sre"
+      ],
+      "labels": {
+        "A": "developer",
+        "B": "helpdesk",
+        "C": "sre"
+      },
+      "grammar": "root ::= [ABC]",
+      "top_logprobs": 100,
+      "request_file": "requests/routing-03.json",
+      "response_file": "responses/routing-03.json",
+      "http_status": 200
+    },
+    {
+      "id": "routing-04",
+      "source": "examples/request.json",
+      "question_id": "routing",
+      "instructions": "Which team should handle the incident?",
+      "order": [
+        "helpdesk",
+        "sre",
+        "developer"
+      ],
+      "labels": {
+        "A": "helpdesk",
+        "B": "sre",
+        "C": "developer"
+      },
+      "grammar": "root ::= [ABC]",
+      "top_logprobs": 100,
+      "request_file": "requests/routing-04.json",
+      "response_file": "responses/routing-04.json",
+      "http_status": 200
+    },
+    {
+      "id": "routing-05",
+      "source": "examples/request.json",
+      "question_id": "routing",
+      "instructions": "Which team should handle the incident?",
+      "order": [
+        "helpdesk",
+        "developer",
+        "sre"
+      ],
+      "labels": {
+        "A": "helpdesk",
+        "B": "developer",
+        "C": "sre"
+      },
+      "grammar": "root ::= [ABC]",
+      "top_logprobs": 100,
+      "request_file": "requests/routing-05.json",
+      "response_file": "responses/routing-05.json",
+      "http_status": 200
+    },
+    {
+      "id": "queue-00",
+      "source": "tests/cases/choice-first.json",
+      "question_id": "queue",
+      "instructions": "Select a queue.",
+      "order": [
+        "zulu",
+        "alpha"
+      ],
+      "labels": {
+        "A": "zulu",
+        "B": "alpha"
+      },
+      "grammar": "root ::= [AB]",
+      "top_logprobs": 100,
+      "request_file": "requests/queue-00.json",
+      "response_file": "responses/queue-00.json",
+      "http_status": 200
+    },
+    {
+      "id": "queue-01",
+      "source": "tests/cases/choice-first.json",
+      "question_id": "queue",
+      "instructions": "Select a queue.",
+      "order": [
+        "alpha",
+        "zulu"
+      ],
+      "labels": {
+        "A": "alpha",
+        "B": "zulu"
+      },
+      "grammar": "root ::= [AB]",
+      "top_logprobs": 100,
+      "request_file": "requests/queue-01.json",
+      "response_file": "responses/queue-01.json",
+      "http_status": 200
+    },
+    {
+      "id": "mixed-unicode-coda-00",
+      "source": "tests/cases/mixed-unicode.json",
+      "question_id": "coda/IT",
+      "instructions": "A chi assegnare?",
+      "order": [
+        "utenti",
+        "reti",
+        "sviluppo"
+      ],
+      "labels": {
+        "A": "utenti",
+        "B": "reti",
+        "C": "sviluppo"
+      },
+      "grammar": "root ::= [ABC]",
+      "top_logprobs": 100,
+      "request_file": "requests/mixed-unicode-coda-00.json",
+      "response_file": "responses/mixed-unicode-coda-00.json",
+      "http_status": 200
+    },
+    {
+      "id": "mixed-unicode-coda-01",
+      "source": "tests/cases/mixed-unicode.json",
+      "question_id": "coda/IT",
+      "instructions": "A chi assegnare?",
+      "order": [
+        "utenti",
+        "sviluppo",
+        "reti"
+      ],
+      "labels": {
+        "A": "utenti",
+        "B": "sviluppo",
+        "C": "reti"
+      },
+      "grammar": "root ::= [ABC]",
+      "top_logprobs": 100,
+      "request_file": "requests/mixed-unicode-coda-01.json",
+      "response_file": "responses/mixed-unicode-coda-01.json",
+      "http_status": 200
+    },
+    {
+      "id": "mixed-unicode-coda-02",
+      "source": "tests/cases/mixed-unicode.json",
+      "question_id": "coda/IT",
+      "instructions": "A chi assegnare?",
+      "order": [
+        "reti",
+        "utenti",
+        "sviluppo"
+      ],
+      "labels": {
+        "A": "reti",
+        "B": "utenti",
+        "C": "sviluppo"
+      },
+      "grammar": "root ::= [ABC]",
+      "top_logprobs": 100,
+      "request_file": "requests/mixed-unicode-coda-02.json",
+      "response_file": "responses/mixed-unicode-coda-02.json",
+      "http_status": 200
+    },
+    {
+      "id": "mixed-unicode-coda-03",
+      "source": "tests/cases/mixed-unicode.json",
+      "question_id": "coda/IT",
+      "instructions": "A chi assegnare?",
+      "order": [
+        "reti",
+        "sviluppo",
+        "utenti"
+      ],
+      "labels": {
+        "A": "reti",
+        "B": "sviluppo",
+        "C": "utenti"
+      },
+      "grammar": "root ::= [ABC]",
+      "top_logprobs": 100,
+      "request_file": "requests/mixed-unicode-coda-03.json",
+      "response_file": "responses/mixed-unicode-coda-03.json",
+      "http_status": 200
+    },
+    {
+      "id": "mixed-unicode-coda-04",
+      "source": "tests/cases/mixed-unicode.json",
+      "question_id": "coda/IT",
+      "instructions": "A chi assegnare?",
+      "order": [
+        "sviluppo",
+        "utenti",
+        "reti"
+      ],
+      "labels": {
+        "A": "sviluppo",
+        "B": "utenti",
+        "C": "reti"
+      },
+      "grammar": "root ::= [ABC]",
+      "top_logprobs": 100,
+      "request_file": "requests/mixed-unicode-coda-04.json",
+      "response_file": "responses/mixed-unicode-coda-04.json",
+      "http_status": 200
+    },
+    {
+      "id": "mixed-unicode-coda-05",
+      "source": "tests/cases/mixed-unicode.json",
+      "question_id": "coda/IT",
+      "instructions": "A chi assegnare?",
+      "order": [
+        "sviluppo",
+        "reti",
+        "utenti"
+      ],
+      "labels": {
+        "A": "sviluppo",
+        "B": "reti",
+        "C": "utenti"
+      },
+      "grammar": "root ::= [ABC]",
+      "top_logprobs": 100,
+      "request_file": "requests/mixed-unicode-coda-05.json",
+      "response_file": "responses/mixed-unicode-coda-05.json",
+      "http_status": 200
+    },
+    {
+      "id": "choice-26-00",
+      "source": "tests/cases/choice-26.json",
+      "question_id": "target",
+      "instructions": "Which queue?",
+      "order": [
+        "queue-1",
+        "queue-2",
+        "queue-3",
+        "queue-4",
+        "queue-5",
+        "queue-6",
+        "queue-7",
+        "queue-8",
+        "queue-9",
+        "queue-10",
+        "queue-11",
+        "queue-12",
+        "queue-13",
+        "queue-14",
+        "queue-15",
+        "queue-16",
+        "queue-17",
+        "queue-18",
+        "queue-19",
+        "queue-20",
+        "queue-21",
+        "queue-22",
+        "queue-23",
+        "queue-24",
+        "queue-25",
+        "queue-26"
+      ],
+      "labels": {
+        "A": "queue-1",
+        "B": "queue-2",
+        "C": "queue-3",
+        "D": "queue-4",
+        "E": "queue-5",
+        "F": "queue-6",
+        "G": "queue-7",
+        "H": "queue-8",
+        "I": "queue-9",
+        "J": "queue-10",
+        "K": "queue-11",
+        "L": "queue-12",
+        "M": "queue-13",
+        "N": "queue-14",
+        "O": "queue-15",
+        "P": "queue-16",
+        "Q": "queue-17",
+        "R": "queue-18",
+        "S": "queue-19",
+        "T": "queue-20",
+        "U": "queue-21",
+        "V": "queue-22",
+        "W": "queue-23",
+        "X": "queue-24",
+        "Y": "queue-25",
+        "Z": "queue-26"
+      },
+      "grammar": "root ::= [ABCDEFGHIJKLMNOPQRSTUVWXYZ]",
+      "top_logprobs": 520,
+      "request_file": "requests/choice-26-00.json",
+      "response_file": "responses/choice-26-00.json",
+      "http_status": 200
+    },
+    {
+      "id": "choice-26-01",
+      "source": "tests/cases/choice-26.json",
+      "question_id": "target",
+      "instructions": "Which queue?",
+      "order": [
+        "queue-26",
+        "queue-25",
+        "queue-24",
+        "queue-23",
+        "queue-22",
+        "queue-21",
+        "queue-20",
+        "queue-19",
+        "queue-18",
+        "queue-17",
+        "queue-16",
+        "queue-15",
+        "queue-14",
+        "queue-13",
+        "queue-12",
+        "queue-11",
+        "queue-10",
+        "queue-9",
+        "queue-8",
+        "queue-7",
+        "queue-6",
+        "queue-5",
+        "queue-4",
+        "queue-3",
+        "queue-2",
+        "queue-1"
+      ],
+      "labels": {
+        "A": "queue-26",
+        "B": "queue-25",
+        "C": "queue-24",
+        "D": "queue-23",
+        "E": "queue-22",
+        "F": "queue-21",
+        "G": "queue-20",
+        "H": "queue-19",
+        "I": "queue-18",
+        "J": "queue-17",
+        "K": "queue-16",
+        "L": "queue-15",
+        "M": "queue-14",
+        "N": "queue-13",
+        "O": "queue-12",
+        "P": "queue-11",
+        "Q": "queue-10",
+        "R": "queue-9",
+        "S": "queue-8",
+        "T": "queue-7",
+        "U": "queue-6",
+        "V": "queue-5",
+        "W": "queue-4",
+        "X": "queue-3",
+        "Y": "queue-2",
+        "Z": "queue-1"
+      },
+      "grammar": "root ::= [ABCDEFGHIJKLMNOPQRSTUVWXYZ]",
+      "top_logprobs": 520,
+      "request_file": "requests/choice-26-01.json",
+      "response_file": "responses/choice-26-01.json",
+      "http_status": 200
+    },
+    {
+      "id": "choice-26-02",
+      "source": "tests/cases/choice-26.json",
+      "question_id": "target",
+      "instructions": "Which queue?",
+      "order": [
+        "queue-2",
+        "queue-3",
+        "queue-4",
+        "queue-5",
+        "queue-6",
+        "queue-7",
+        "queue-8",
+        "queue-9",
+        "queue-10",
+        "queue-11",
+        "queue-12",
+        "queue-13",
+        "queue-14",
+        "queue-15",
+        "queue-16",
+        "queue-17",
+        "queue-18",
+        "queue-19",
+        "queue-20",
+        "queue-21",
+        "queue-22",
+        "queue-23",
+        "queue-24",
+        "queue-25",
+        "queue-26",
+        "queue-1"
+      ],
+      "labels": {
+        "A": "queue-2",
+        "B": "queue-3",
+        "C": "queue-4",
+        "D": "queue-5",
+        "E": "queue-6",
+        "F": "queue-7",
+        "G": "queue-8",
+        "H": "queue-9",
+        "I": "queue-10",
+        "J": "queue-11",
+        "K": "queue-12",
+        "L": "queue-13",
+        "M": "queue-14",
+        "N": "queue-15",
+        "O": "queue-16",
+        "P": "queue-17",
+        "Q": "queue-18",
+        "R": "queue-19",
+        "S": "queue-20",
+        "T": "queue-21",
+        "U": "queue-22",
+        "V": "queue-23",
+        "W": "queue-24",
+        "X": "queue-25",
+        "Y": "queue-26",
+        "Z": "queue-1"
+      },
+      "grammar": "root ::= [ABCDEFGHIJKLMNOPQRSTUVWXYZ]",
+      "top_logprobs": 520,
+      "request_file": "requests/choice-26-02.json",
+      "response_file": "responses/choice-26-02.json",
+      "http_status": 200
+    },
+    {
+      "id": "choice-26-03",
+      "source": "tests/cases/choice-26.json",
+      "question_id": "target",
+      "instructions": "Which queue?",
+      "order": [
+        "queue-14",
+        "queue-15",
+        "queue-16",
+        "queue-17",
+        "queue-18",
+        "queue-19",
+        "queue-20",
+        "queue-21",
+        "queue-22",
+        "queue-23",
+        "queue-24",
+        "queue-25",
+        "queue-26",
+        "queue-1",
+        "queue-2",
+        "queue-3",
+        "queue-4",
+        "queue-5",
+        "queue-6",
+        "queue-7",
+        "queue-8",
+        "queue-9",
+        "queue-10",
+        "queue-11",
+        "queue-12",
+        "queue-13"
+      ],
+      "labels": {
+        "A": "queue-14",
+        "B": "queue-15",
+        "C": "queue-16",
+        "D": "queue-17",
+        "E": "queue-18",
+        "F": "queue-19",
+        "G": "queue-20",
+        "H": "queue-21",
+        "I": "queue-22",
+        "J": "queue-23",
+        "K": "queue-24",
+        "L": "queue-25",
+        "M": "queue-26",
+        "N": "queue-1",
+        "O": "queue-2",
+        "P": "queue-3",
+        "Q": "queue-4",
+        "R": "queue-5",
+        "S": "queue-6",
+        "T": "queue-7",
+        "U": "queue-8",
+        "V": "queue-9",
+        "W": "queue-10",
+        "X": "queue-11",
+        "Y": "queue-12",
+        "Z": "queue-13"
+      },
+      "grammar": "root ::= [ABCDEFGHIJKLMNOPQRSTUVWXYZ]",
+      "top_logprobs": 520,
+      "request_file": "requests/choice-26-03.json",
+      "response_file": "responses/choice-26-03.json",
+      "http_status": 200
+    }
+  ]
+}
