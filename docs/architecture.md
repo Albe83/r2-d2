@@ -1,13 +1,13 @@
 # Internal architecture
 
-One Cargo package builds one executable named `r2d2`. This is the design for the first successful request. The five modules currently contain types and stubs. The binary prints its version and exits. The table describes the planned responsibilities. [System One](../api/systemone.yaml) defines the public JSON shape. The [request walkthrough](request-flow.md) defines the arithmetic.
+One Cargo package builds one executable named `r2d2`. This is the design for the first successful request. The HTTP server validates requests and returns fixed answers from `systemone.rs`. The decision loop, prompt builder and llama.cpp client remain disconnected. The table describes the planned responsibilities. [System One](../api/systemone.yaml) defines the public JSON shape. The [request walkthrough](request-flow.md) defines the arithmetic.
 
 ## Where the code goes
 
 | File | Responsibility | Main items |
 | --- | --- | --- |
 | `src/main.rs` | Read the listen address, backend URL and model settings. Build the client once, create the router and start the Tokio server. | `main` |
-| `src/http.rs` | Bind the single POST route. Decode the body with Axum, call the request loop and serialize its answer. | `router`, `handle` |
+| `src/http.rs` | Bind the single POST route. Decode the body with Axum, call the request loop and serialize its answer. | `router`, private `handle` |
 | `src/systemone.rs` | Describe the input and output JSON directly with Serde. Check the text profile and criteria counts. | `Request`, `Question`, `Response`, `Answer`, `Usage` |
 | `src/decision.rs` | Run one question at a time, accumulate usage and assemble the response. Keep the arithmetic in a separate pure function. | `decide`, private `evaluate` |
 | `src/prompt.rs` | Assign letters once and render the question with the shared state. | `build`, `Label` |

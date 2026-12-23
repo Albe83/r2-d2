@@ -35,3 +35,14 @@ Compare all saved responses from step 3 with the fixed expectations from the rep
 ```
 
 The checker validates each response against OpenAPI, requires the same keys, ignores JSON object order and accepts absolute numeric differences up to 1e-6. A missing file fails the run. The checker does not start a server or send requests.
+
+## Current HTTP stub
+
+After installing the [contract check dependencies](../api/README.md#run-the-contract-checks-from-the-repository-root), run the following from the repository root.
+
+```sh
+cargo build --locked
+.venv/bin/python tests/check_http.py
+```
+
+The test starts the debug executable on a temporary loopback port and stops it after the checks. It submits the 11 requests and validates fixed responses and HTTP errors against OpenAPI. The scored fixture responses apply only when the evaluator is connected.

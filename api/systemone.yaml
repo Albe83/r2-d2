@@ -2,7 +2,7 @@ openapi: 3.1.1
 info:
   title: R2D2 System One
   version: 0.1.0
-  description: Text-only success contract for LiteLLM. Each question is evaluated independently.
+  description: Text-only System One contract for LiteLLM. The current stub returns fixed answers.
 paths:
   /v1/systemone:
     post:
@@ -27,8 +27,37 @@ paths:
               examples:
                 incident:
                   externalValue: ../examples/response.json
+        '400':
+          description: Malformed JSON.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: Request body exceeds the HTTP body limit.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: Missing or unsupported JSON content type.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: JSON does not match the supported request profile.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
 components:
   schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error: {type: string}
     Request:
       type: object
       additionalProperties: false

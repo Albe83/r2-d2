@@ -4,7 +4,7 @@ Start with the [module map](architecture.md). The snippets here illustrate the p
 
 ## From files to modules
 
-Cargo reads `Cargo.toml` to build a package. A crate is a unit the Rust compiler builds. Our binary crate starts in `src/main.rs`. Cargo discovers this executable automatically. The package has no library target. The current entry point reads the package name and version at compile time with `env!`.
+Cargo reads `Cargo.toml` to build a package. A crate is a unit the Rust compiler builds. Our binary crate starts in `src/main.rs`. Cargo discovers this executable automatically. The package has no library target. The entry point starts Tokio, binds the listener and serves the Axum router.
 
 The [manifest](../Cargo.toml) declares six direct dependencies for the first request path.
 
@@ -14,7 +14,7 @@ The [manifest](../Cargo.toml) declares six direct dependencies for the first req
 | Axum | Route HTTP/1 requests and extract JSON bodies |
 | Reqwest | Reuse an HTTP connection pool for local llama.cpp calls. TLS is disabled for this local connection. |
 | Serde | Derive serialization and deserialization on Rust types |
-| serde_json | Parse fixture files and compare JSON values |
+| serde_json | Preserve input key order through the initial JSON shape check |
 | IndexMap | Preserve the received order of criteria when assigning letters |
 
 The entry point declares these modules. Each temporary `#[expect(dead_code)]` marks an unused module API. Remove the attribute when connecting the module.

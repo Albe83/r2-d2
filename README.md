@@ -2,7 +2,7 @@
 
 R2D2 lets LiteLLM ask a chat model running in llama.cpp to classify text, estimate a yes/no probability or assign a score. It uses the model already loaded by `llama-server`.
 
-**Status** — The Rust binary prints its name and version, then exits. The five modules define the initial signatures and data types. The router is empty. The first target is Qwen4-35B.
+**Status** — HTTP validation stub. `POST /v1/systemone` accepts the [text profile](api/README.md) and returns fixed answers. No inference runs. The first model target is Qwen4-35B.
 
 ## Build and run
 
@@ -13,7 +13,16 @@ cargo build --locked
 cargo run --locked
 ```
 
-Expected output from the executable is `r2d2 0.1.0`. Cargo reads the package name and version from [Cargo.toml](Cargo.toml). Commit [Cargo.lock](Cargo.lock) together with dependency changes.
+The server listens on `127.0.0.1:8080` by default. Override with `R2D2_LISTEN=127.0.0.1:8082 cargo run --locked` if llama.cpp uses that port. From a second terminal try
+
+```sh
+curl -i http://127.0.0.1:8080/v1/systemone \
+  -H 'Content-Type: application/json' --data-binary @examples/request.json
+```
+
+The stub echoes the model and question IDs. It returns 0.5 for yes/no, selects the first received choice and assigns score zero. Both categorical distributions put all mass on the first option. Confidence is a placeholder of 1.0 and both usage counters are zero. The server ignores the text after type checking. Do not use these results for routing decisions.
+
+Cargo reads the package name and version from [Cargo.toml](Cargo.toml). Commit [Cargo.lock](Cargo.lock) together with dependency changes.
 
 ```sh
 cargo fmt --check
@@ -21,7 +30,7 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 ```
 
-The Rust test harness starts empty. Run the [offline contract checks](api/README.md#run-the-contract-checks-from-the-repository-root) separately.
+Rust tests exercise the HTTP stub over loopback. Run the [offline contract checks](api/README.md#run-the-contract-checks-from-the-repository-root) separately.
 
 ```mermaid
 sequenceDiagram
@@ -36,7 +45,7 @@ sequenceDiagram
     R-->>L: Named answers and total usage
 ```
 
-R2D2 is a standalone, stateless HTTP service. LiteLLM handles client-facing protocol conversion. R2D2 exposes one System One endpoint and calls its local llama.cpp instance directly.
+The target design is a standalone, stateless HTTP service. LiteLLM handles client-facing protocol conversion. Once scoring is implemented, R2D2 will call its local llama.cpp instance directly.
 
 ## Internal architecture
 
@@ -52,7 +61,7 @@ Start with the [module map and request trace](docs/architecture.md). The [Rust g
 2. [Implement the request lifecycle](docs/request-flow.md) using the supplied observations as a test double.
 3. Replay the [request](examples/request.json) through LiteLLM. Check that the client receives all three typed answers and the usage totals.
 
-## Worked example
+## Future scoring example (separate from the HTTP stub)
 
 The [synthetic observations](examples/observations.json) deliberately include a sampled letter that differs from the most probable one. Compare the computed result with the [expected response](examples/response.json).
 
