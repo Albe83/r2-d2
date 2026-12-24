@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "service_label": "h2o-lightning-4b",
+  "model": "h2o-lightning-4b",
+  "endpoint": "http://127.0.0.1:8083/v1/systemone",
+  "suite": "standard",
+  "seed": 42,
+  "pool_size": 200,
+  "request_pool_sha256": "d25ac4730674935d0b9867cba28c9dfcfbf8eb0e26fe720bbd941fcdb456dd86",
+  "requests_per_level": 200,
+  "warmup_requests": 10,
+  "timeout_seconds": 120.0,
+  "started_at": "2026-12-24T00:44:36.396570Z",
+  "finished_at": "2026-12-24T00:53:40.592879Z",
+  "levels": [
+    {
+      "concurrency": 1,
+      "requests": 200,
+      "valid": 200,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "wall_time_seconds": 106.64043105000019,
+      "requests_per_second": 1.8754612864067155,
+      "valid_requests_per_second": 1.8754612864067155,
+      "latency_ms": {
+        "successful_requests": 200,
+        "mean": 533.1847793354245,
+        "p50": 523.1235140017816,
+        "p95": 645.246126949496,
+        "p99": 732.9694386402116,
+        "min": 389.31743599823676,
+        "max": 809.6434190010768
+      },
+      "tokens": {
+        "input_tokens": 29537,
+        "output_tokens": 0,
+        "total_tokens": 29537,
+        "total_tokens_per_second": 276.9775000829758
+      },
+      "errors": []
+    },
+    {
+      "concurrency": 2,
+      "requests": 200,
+      "valid": 200,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "wall_time_seconds": 106.318237847001,
+      "requests_per_second": 1.8811447974505866,
+      "valid_requests_per_second": 1.8811447974505866,
+      "latency_ms": {
+        "successful_requests": 200,
+        "mean": 1060.8219868051674,
+        "p50": 1050.771864996932,
+        "p95": 1221.3274989993804,
+        "p99": 1335.992436523229,
+        "min": 509.6620719996281,
+        "max": 1489.0646310013835
+      },
+      "tokens": {
+        "input_tokens": 29537,
+        "output_tokens": 0,
+        "total_tokens": 29537,
+        "total_tokens_per_second": 277.8168694114899
+      },
+      "errors": []
+    },
+    {
+      "concurrency": 4,
+      "requests": 200,
+      "valid": 200,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "wall_time_seconds": 106.7466414590017,
+      "requests_per_second": 1.8735952463367593,
+      "valid_requests_per_second": 1.8735952463367593,
+      "latency_ms": {
+        "successful_requests": 200,
+        "mean": 2126.253010004839,
+        "p50": 2124.3797485003597,
+        "p95": 2357.042747250671,
+        "p99": 2521.368490069799,
+        "min": 1617.204607995518,
+        "max": 2521.6494030028116
+      },
+      "tokens": {
+        "input_tokens": 29537,
+        "output_tokens": 0,
+        "total_tokens": 29537,
+        "total_tokens_per_second": 276.7019139552443
+      },
+      "errors": []
+    },
+    {
+      "concurrency": 8,
+      "requests": 200,
+      "valid": 200,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "wall_time_seconds": 108.35292609200405,
+      "requests_per_second": 1.8458200180969462,
+      "valid_requests_per_second": 1.8458200180969462,
+      "latency_ms": {
+        "successful_requests": 200,
+        "mean": 4304.22450824979,
+        "p50": 4323.5696494957665,
+        "p95": 4645.0164912475875,
+        "p99": 4862.483149589316,
+        "min": 1101.0747239997727,
+        "max": 4863.593829999445
+      },
+      "tokens": {
+        "input_tokens": 29537,
+        "output_tokens": 0,
+        "total_tokens": 29537,
+        "total_tokens_per_second": 272.5999293726475
+      },
+      "errors": []
+    },
+    {
+      "concurrency": 16,
+      "requests": 200,
+      "valid": 200,
+      "failures": 0,
+      "failure_rate": 0.0,
+      "wall_time_seconds": 111.08056173800287,
+      "requests_per_second": 1.8004950359516954,
+      "valid_requests_per_second": 1.8004950359516954,
+      "latency_ms": {
+        "successful_requests": 200,
+        "mean": 8679.533412700148,
+        "p50": 8793.343082499632,
+        "p95": 9456.883315795494,
+        "p99": 9468.353917112829,
+        "min": 550.297349000175,
+        "max": 11132.837987002858
+      },
+      "tokens": {
+        "input_tokens": 29537,
+        "output_tokens": 0,
+        "total_tokens": 29537,
+        "total_tokens_per_second": 265.90610938452613
+      },
+      "errors": []
+    }
+  ]
+}

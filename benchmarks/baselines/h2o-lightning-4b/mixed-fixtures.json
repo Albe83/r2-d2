@@ -1,0 +1,344 @@
+{
+  "profile": "h2o-lightning-4b",
+  "cases": 11,
+  "valid": 11,
+  "invalid": 0,
+  "results": [
+    {
+      "case": "incident",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "h2o-lightning-4b",
+        "answers": {
+          "routing": {
+            "type": "choice",
+            "choice": "sre",
+            "probabilities": {
+              "sre": 0.9358873903222259,
+              "developer": 0.0391925081270426,
+              "helpdesk": 0.024920101550731558
+            },
+            "confidence": 0.9038310854833387
+          },
+          "urgent": {
+            "type": "noul",
+            "noul": 0.8884189181752659
+          },
+          "severity": {
+            "type": "score",
+            "score": 2.6287717399858117,
+            "legend": {
+              "0": "Low",
+              "1": "Medium",
+              "2": "High",
+              "3": "Critical"
+            },
+            "probabilities": {
+              "0": 0.026303437675840514,
+              "1": 0.04018966319984298,
+              "2": 0.21193862058698107,
+              "3": 0.7215682785373355
+            },
+            "confidence": 0.6287717399858114
+          }
+        },
+        "usage": {
+          "input_tokens": 264,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "case": "choice-26",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "h2o-lightning-4b",
+        "answers": {
+          "target": {
+            "type": "choice",
+            "choice": "queue-26",
+            "probabilities": {
+              "queue-1": 0.006913566991556713,
+              "queue-2": 0.008996095601684944,
+              "queue-3": 0.007208456366543496,
+              "queue-4": 0.006484591131329007,
+              "queue-5": 0.005786777012160674,
+              "queue-6": 0.006196512527969276,
+              "queue-7": 0.0058316780720922175,
+              "queue-8": 0.006305684919881614,
+              "queue-9": 0.005749024017306697,
+              "queue-10": 0.006618478798585521,
+              "queue-11": 0.006250607749214362,
+              "queue-12": 0.006582825924104044,
+              "queue-13": 0.007060087640262521,
+              "queue-14": 0.005783697870984642,
+              "queue-15": 0.006187480464656331,
+              "queue-16": 0.00661850885519439,
+              "queue-17": 0.004965822156228153,
+              "queue-18": 0.005808427066881052,
+              "queue-19": 0.00617219091768951,
+              "queue-20": 0.005527650105924107,
+              "queue-21": 0.005516545775338113,
+              "queue-22": 0.0050360472674441485,
+              "queue-23": 0.0070801162852566265,
+              "queue-24": 0.008013380332670465,
+              "queue-25": 0.009111597925264019,
+              "queue-26": 0.8381941482237774
+            },
+            "confidence": 0.8317219141527284
+          }
+        },
+        "usage": {
+          "input_tokens": 242,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "case": "choice-first",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "h2o-lightning-4b",
+        "answers": {
+          "queue": {
+            "type": "choice",
+            "choice": "zulu",
+            "probabilities": {
+              "zulu": 0.858971337624679,
+              "alpha": 0.14102866237532102
+            },
+            "confidence": 0.7179426752493581
+          }
+        },
+        "usage": {
+          "input_tokens": 78,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "case": "choice-last",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "h2o-lightning-4b",
+        "answers": {
+          "queue": {
+            "type": "choice",
+            "choice": "zulu",
+            "probabilities": {
+              "alpha": 0.14005693678935657,
+              "zulu": 0.8599430632106435
+            },
+            "confidence": 0.719886126421287
+          }
+        },
+        "usage": {
+          "input_tokens": 78,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "case": "mixed-unicode",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "h2o-lightning-4b",
+        "answers": {
+          "verifica.1": {
+            "type": "noul",
+            "noul": 0.10362206083148388
+          },
+          "coda/IT": {
+            "type": "choice",
+            "choice": "reti",
+            "probabilities": {
+              "utenti": 0.29011290043705484,
+              "reti": 0.4683107294455717,
+              "sviluppo": 0.24157637011737343
+            },
+            "confidence": 0.2024660941683576
+          },
+          "verifica.2": {
+            "type": "noul",
+            "noul": 0.35233228609590095
+          }
+        },
+        "usage": {
+          "input_tokens": 280,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "case": "noul-balanced",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "h2o-lightning-4b",
+        "answers": {
+          "ready": {
+            "type": "noul",
+            "noul": 0.16387266491671576
+          }
+        },
+        "usage": {
+          "input_tokens": 80,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "case": "noul-no",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "h2o-lightning-4b",
+        "answers": {
+          "ongoing": {
+            "type": "noul",
+            "noul": 0.10738243884529691
+          }
+        },
+        "usage": {
+          "input_tokens": 79,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "case": "noul-yes",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "h2o-lightning-4b",
+        "answers": {
+          "done": {
+            "type": "noul",
+            "noul": 0.8999759015099608
+          }
+        },
+        "usage": {
+          "input_tokens": 79,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "case": "score-ten",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "h2o-lightning-4b",
+        "answers": {
+          "load": {
+            "type": "score",
+            "score": 3.8425789937158346,
+            "legend": {
+              "0": "0",
+              "1": "1",
+              "2": "2",
+              "3": "3",
+              "4": "4",
+              "5": "5",
+              "6": "6",
+              "7": "7",
+              "8": "8",
+              "9": "9"
+            },
+            "probabilities": {
+              "0": 0.12887526488595893,
+              "1": 0.17326006392629353,
+              "2": 0.10817033265397845,
+              "3": 0.09079236345595124,
+              "4": 0.09554691659924364,
+              "5": 0.10322795915141239,
+              "6": 0.0656444571331012,
+              "7": 0.06970573104161035,
+              "8": 0.08252534850223867,
+              "9": 0.08225156265021166
+            },
+            "confidence": 0.0
+          }
+        },
+        "usage": {
+          "input_tokens": 116,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "case": "score-two",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "h2o-lightning-4b",
+        "answers": {
+          "load": {
+            "type": "score",
+            "score": 0.21674347339128122,
+            "legend": {
+              "0": "Off",
+              "1": "On"
+            },
+            "probabilities": {
+              "0": 0.7832565266087188,
+              "1": 0.21674347339128122
+            },
+            "confidence": 0.5665130532174376
+          }
+        },
+        "usage": {
+          "input_tokens": 75,
+          "output_tokens": 0
+        }
+      }
+    },
+    {
+      "case": "score-uniform",
+      "http_status": 200,
+      "valid": true,
+      "error": null,
+      "response": {
+        "model": "h2o-lightning-4b",
+        "answers": {
+          "load": {
+            "type": "score",
+            "score": 0.22593006743414928,
+            "legend": {
+              "0": "Low",
+              "1": "Normal",
+              "2": "High",
+              "3": "Critical"
+            },
+            "probabilities": {
+              "0": 0.8691873546961614,
+              "1": 0.06421113160467244,
+              "2": 0.03808560526802173,
+              "3": 0.028515908431144463
+            },
+            "confidence": 0.7740699325658507
+          }
+        },
+        "usage": {
+          "input_tokens": 83,
+          "output_tokens": 0
+        }
+      }
+    }
+  ]
+}

@@ -30,6 +30,12 @@ Issue #2 prompt-profile A/B baselines (`r2d2-v1`, `cole-v1`, `colibri-v1`,
 comparison reports are under [`prompt-profiles/`](prompt-profiles/); see its
 [README](prompt-profiles/README.md) for the comparative tables and recommendation.
 
+Standalone evaluation (no R2D2 comparison, no full run) of the external
+`h2o-lightning-4b` System One on port 8083, including sequential/concurrent
+quality and a concurrency load test, is under
+[`h2o-lightning-4b/`](h2o-lightning-4b/); see its
+[README](h2o-lightning-4b/README.md).
+
 ## Full baseline (4,645 items, 21,742 requests)
 
 - Canonical order: accuracy vs `old_label` `0.6960`, vs `majority_label`
