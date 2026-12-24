@@ -8,10 +8,12 @@ import gzip
 import json
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from benchlib import (
@@ -207,50 +209,63 @@ def execute_jobs(
     completed_ids=None,
     sender=perform_request,
     progress_every=100,
+    concurrency=1,
 ):
     completed = set(completed_ids or ())
     raw_path = Path(raw_path)
     predictions_path = Path(predictions_path)
     executed = 0
+    lock = threading.Lock()
     raw_handle = raw_path.open("ab")
     predictions_handle = predictions_path.open("a", encoding="utf-8")
-    try:
-        for job in jobs:
-            if job["job_id"] in completed:
-                continue
-            item = items_by_key[(job["subset"], job["uid"])]
-            request_body = plan_request_bytes(job, item, model)
-            timestamp = iso_utc()
-            outcome = sender(endpoint, request_body, timeout)
-            raw = raw_row(
-                job["job_id"],
-                timestamp,
-                outcome["elapsed_ms"],
-                outcome["status"],
-                request_body,
-                outcome["response_body"],
-                outcome.get("details"),
-            )
-            raw_line = json.dumps(raw, ensure_ascii=False, separators=(",", ":")).encode("utf-8") + b"\n"
-            raw_handle.write(gzip.compress(raw_line, mtime=0))
+
+    def run_job(job):
+        nonlocal executed
+        item = items_by_key[(job["subset"], job["uid"])]
+        request_body = plan_request_bytes(job, item, model)
+        timestamp = iso_utc()
+        outcome = sender(endpoint, request_body, timeout)
+        raw = raw_row(
+            job["job_id"],
+            timestamp,
+            outcome["elapsed_ms"],
+            outcome["status"],
+            request_body,
+            outcome["response_body"],
+            outcome.get("details"),
+        )
+        raw_line = json.dumps(raw, ensure_ascii=False, separators=(",", ":")).encode("utf-8") + b"\n"
+        compressed_raw = gzip.compress(raw_line, mtime=0)
+        prediction = prediction_row(
+            job,
+            outcome["status"],
+            outcome["response_body"],
+            outcome["elapsed_ms"],
+            timestamp,
+            failure_kind=outcome.get("failure_kind"),
+            failure_detail=outcome.get("failure_detail"),
+        )
+        prediction_line = json.dumps(prediction, ensure_ascii=False, separators=(",", ":")) + "\n"
+        with lock:
+            raw_handle.write(compressed_raw)
             raw_handle.flush()
-            prediction = prediction_row(
-                job,
-                outcome["status"],
-                outcome["response_body"],
-                outcome["elapsed_ms"],
-                timestamp,
-                failure_kind=outcome.get("failure_kind"),
-                failure_detail=outcome.get("failure_detail"),
-            )
-            predictions_handle.write(
-                json.dumps(prediction, ensure_ascii=False, separators=(",", ":")) + "\n"
-            )
+            predictions_handle.write(prediction_line)
             predictions_handle.flush()
             completed.add(job["job_id"])
             executed += 1
             if progress_every and executed % progress_every == 0:
                 print(f"completed {executed} jobs", file=sys.stderr, flush=True)
+
+    pending = [job for job in jobs if job["job_id"] not in completed]
+    try:
+        if concurrency <= 1 or len(pending) <= 1:
+            for job in pending:
+                run_job(job)
+        else:
+            with ThreadPoolExecutor(max_workers=concurrency) as executor:
+                futures = [executor.submit(run_job, job) for job in pending]
+                for future in as_completed(futures):
+                    future.result()
     finally:
         raw_handle.close()
         predictions_handle.close()
@@ -286,6 +301,11 @@ def run_benchmark(args, sender=perform_request, progress_every=100):
     raw_path = output_dir / "raw.jsonl.gz"
     predictions_path = output_dir / "predictions.jsonl"
     expected_manifest = make_manifest(args, plan_bytes, len(jobs), lock, files)
+    concurrency = getattr(args, "concurrency", 1)
+    if isinstance(concurrency, bool) or not isinstance(concurrency, int) or concurrency < 1:
+        raise SystemExit("--concurrency must be a positive integer")
+    if not str(expected_manifest["prompt_profile"]).strip():
+        raise SystemExit("--prompt-profile must not be empty")
 
     if args.resume:
         if not manifest_path.exists():
@@ -336,6 +356,7 @@ def run_benchmark(args, sender=perform_request, progress_every=100):
             completed_ids=completed_ids,
             sender=sender,
             progress_every=progress_every,
+            concurrency=concurrency,
         )
     except OSError as error:
         raise SystemExit(f"request execution failed: {error}") from error
@@ -388,8 +409,13 @@ def parse_args(argv=None):
     parser.add_argument(
         "--prompt-profile",
         default="r2d2-v1",
-        choices=("r2d2-v1", "cole-v1", "colibri-v1", "colibri-v2"),
-        help="R2D2 server prompt rendering profile used for this run",
+        help="Profile or service label recorded for this run (for example r2d2-v1 or cole-v1)",
+    )
+    parser.add_argument(
+        "--concurrency",
+        type=int,
+        default=1,
+        help="Number of concurrent in-flight System One requests",
     )
     return parser.parse_args(argv)
 

@@ -104,11 +104,15 @@ Optional metadata flags for `run.py`:
   `plan.jsonl`; skips completed job IDs, appends only missing jobs)
 - `--backend-build`, `--quantization`, `--sampling` (JSON object); unknown values
   are recorded as `"unknown"`
-- `--prompt-profile` (`r2d2-v1` default, `cole-v1`, `colibri-v1` or
-  `colibri-v2`); recorded in the manifest and must match when resuming
-- For #2 A/B runs, verify the profile actually selected by each running R2D2
-  instance before capturing; this flag only records metadata. Historical
-  artifacts named `prompt-v1` correspond to `cole-v1` with identical messages.
+- `--prompt-profile` (default `r2d2-v1`); free-form profile or service label
+  recorded in the manifest and required to match when resuming. For #2 A/B runs
+  use the R2D2 profile names (`r2d2-v1`, `cole-v1`, `colibri-v1`, `colibri-v2`)
+  and verify the profile actually selected by each running R2D2 instance before
+  capturing; historical artifacts named `prompt-v1` correspond to `cole-v1`.
+- `--concurrency N` (default `1`); number of concurrent in-flight System One
+  requests. With `1` each request is sequential; with higher values results are
+  written as jobs complete while `evaluate.py` and `compare.py` index by
+  `job_id`.
 
 Each job is written and flushed incrementally. Non-2xx responses, malformed JSON,
 timeouts, transport errors and validation failures are preserved in the raw
@@ -162,6 +166,22 @@ python3 benchmarks/compare.py \
 ```
 
 The output directory receives `comparison.json` and `report.md`.
+
+## Sequential and concurrent latency load test
+
+`loadtest.py` measures closed-loop latency and throughput on a deterministic
+pool of `standard` requests, first one at a time and then at increasing
+concurrency. It has no automatic retries, writes raw per-request timings locally
+and produces `summary.json` and `report.md`:
+
+```sh
+python3 benchmarks/loadtest.py \
+  --endpoint http://127.0.0.1:8083/v1/systemone \
+  --model h2o-lightning-4b \
+  --service-label h2o-lightning-4b \
+  --output benchmarks/results/load-h2o-lightning-4b \
+  --concurrency 1,2,4,8,16
+```
 
 ## Metrics and tie handling
 

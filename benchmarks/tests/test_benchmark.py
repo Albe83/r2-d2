@@ -9,6 +9,7 @@ import json
 import math
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -21,6 +22,7 @@ if str(BENCH_DIR) not in sys.path:
 import benchlib  # noqa: E402
 import compare  # noqa: E402
 import evaluate  # noqa: E402
+import loadtest  # noqa: E402
 import run  # noqa: E402
 
 
@@ -422,6 +424,86 @@ class ValidationAndExecutionTests(unittest.TestCase):
             self.assertEqual(executed, 0)
             self.assertEqual(len(list(benchlib.read_gzip_json_lines(raw_path))), 6)
             self.assertEqual(len(benchlib.read_json_lines(pred_path)), 6)
+
+    def test_execute_jobs_supports_concurrency(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            jobs = []
+            for index in range(6):
+                job = make_job(self.item, index)
+                job["job_id"] = f"concurrent-{index}"
+                jobs.append(job)
+            calls = []
+
+            def sender(endpoint, request_body, timeout):
+                calls.append(request_body)
+                time.sleep(0.01)
+                return {
+                    "status": 200,
+                    "response_body": response_bytes(self.probabilities, "entailment"),
+                    "elapsed_ms": 10.0,
+                    "failure_kind": None,
+                    "failure_detail": None,
+                    "details": None,
+                }
+
+            raw_path = tmp / "raw.jsonl.gz"
+            pred_path = tmp / "predictions.jsonl"
+            executed = run.execute_jobs(
+                jobs,
+                {("snli", "u"): self.item},
+                "http://example.invalid/v1/systemone",
+                "test-model",
+                1.5,
+                raw_path,
+                pred_path,
+                sender=sender,
+                progress_every=0,
+                concurrency=3,
+            )
+            self.assertEqual(executed, 6)
+            self.assertEqual(len(calls), 6)
+            self.assertEqual(len(list(benchlib.read_gzip_json_lines(raw_path))), 6)
+            rows = benchlib.read_json_lines(pred_path)
+            self.assertEqual(len(rows), 6)
+            self.assertEqual({row["job_id"] for row in rows}, {job["job_id"] for job in jobs})
+            self.assertTrue(all(row["validation_result"] == "ok" for row in rows))
+
+    def test_cli_accepts_external_profile_label_and_concurrency(self):
+        args = run.parse_args(
+            [
+                "--suite",
+                "smoke",
+                "--endpoint",
+                "http://127.0.0.1:8083/v1/systemone",
+                "--model",
+                "h2o-lightning-4b",
+                "--output",
+                "out",
+                "--prompt-profile",
+                "h2o-lightning-4b",
+                "--concurrency",
+                "4",
+            ]
+        )
+        self.assertEqual(args.prompt_profile, "h2o-lightning-4b")
+        self.assertEqual(args.concurrency, 4)
+
+    def test_loadtest_helpers(self):
+        self.assertEqual(loadtest.parse_concurrency("1,2,4,2"), [1, 2, 4])
+        records = [
+            {"valid": True, "latency_ms": 10.0, "usage": {"input_tokens": 5, "output_tokens": 1}},
+            {"valid": True, "latency_ms": 20.0, "usage": {"input_tokens": 5, "output_tokens": 1}},
+            {"valid": False, "latency_ms": 5.0, "usage": None, "error": "HTTP status 502"},
+        ]
+        summary = loadtest.summarize_level(2, records, 1.0)
+        self.assertEqual(summary["requests"], 3)
+        self.assertEqual(summary["valid"], 2)
+        self.assertEqual(summary["failures"], 1)
+        self.assertAlmostEqual(summary["latency_ms"]["mean"], 15.0)
+        self.assertAlmostEqual(summary["latency_ms"]["p50"], 15.0)
+        self.assertEqual(summary["tokens"]["total_tokens"], 12)
+        self.assertEqual(summary["errors"], ["HTTP status 502"])
 
     def test_manifest_compatibility(self):
         args = SimpleNamespace(
