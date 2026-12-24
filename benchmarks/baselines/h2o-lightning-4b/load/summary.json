@@ -10,8 +10,8 @@
   "requests_per_level": 200,
   "warmup_requests": 10,
   "timeout_seconds": 120.0,
-  "started_at": "2026-12-24T00:44:36.396570Z",
-  "finished_at": "2026-12-24T00:53:40.592879Z",
+  "started_at": "2026-12-24T01:26:05.403144Z",
+  "finished_at": "2026-12-24T01:27:35.962536Z",
   "levels": [
     {
       "concurrency": 1,
@@ -19,23 +19,23 @@
       "valid": 200,
       "failures": 0,
       "failure_rate": 0.0,
-      "wall_time_seconds": 106.64043105000019,
-      "requests_per_second": 1.8754612864067155,
-      "valid_requests_per_second": 1.8754612864067155,
+      "wall_time_seconds": 16.79743826699996,
+      "requests_per_second": 11.906577468596359,
+      "valid_requests_per_second": 11.906577468596359,
       "latency_ms": {
         "successful_requests": 200,
-        "mean": 533.1847793354245,
-        "p50": 523.1235140017816,
-        "p95": 645.246126949496,
-        "p99": 732.9694386402116,
-        "min": 389.31743599823676,
-        "max": 809.6434190010768
+        "mean": 83.96594680998533,
+        "p50": 83.2558770016476,
+        "p95": 89.71173744430415,
+        "p99": 97.1628356201836,
+        "min": 67.56595799379284,
+        "max": 107.66960199543973
       },
       "tokens": {
         "input_tokens": 29537,
         "output_tokens": 0,
         "total_tokens": 29537,
-        "total_tokens_per_second": 276.9775000829758
+        "total_tokens_per_second": 1758.4228934496532
       },
       "errors": []
     },
@@ -45,23 +45,23 @@
       "valid": 200,
       "failures": 0,
       "failure_rate": 0.0,
-      "wall_time_seconds": 106.318237847001,
-      "requests_per_second": 1.8811447974505866,
-      "valid_requests_per_second": 1.8811447974505866,
+      "wall_time_seconds": 17.836706950998632,
+      "requests_per_second": 11.212832085510184,
+      "valid_requests_per_second": 11.212832085510184,
       "latency_ms": {
         "successful_requests": 200,
-        "mean": 1060.8219868051674,
-        "p50": 1050.771864996932,
-        "p95": 1221.3274989993804,
-        "p99": 1335.992436523229,
-        "min": 509.6620719996281,
-        "max": 1489.0646310013835
+        "mean": 177.89842696998676,
+        "p50": 177.9136745026335,
+        "p95": 190.69780259706022,
+        "p99": 198.19759186248115,
+        "min": 88.38798500073608,
+        "max": 204.24748500226997
       },
       "tokens": {
         "input_tokens": 29537,
         "output_tokens": 0,
         "total_tokens": 29537,
-        "total_tokens_per_second": 277.8168694114899
+        "total_tokens_per_second": 1655.9671065485716
       },
       "errors": []
     },
@@ -71,23 +71,23 @@
       "valid": 200,
       "failures": 0,
       "failure_rate": 0.0,
-      "wall_time_seconds": 106.7466414590017,
-      "requests_per_second": 1.8735952463367593,
-      "valid_requests_per_second": 1.8735952463367593,
+      "wall_time_seconds": 18.060821952996776,
+      "requests_per_second": 11.073693130938297,
+      "valid_requests_per_second": 11.073693130938297,
       "latency_ms": {
         "successful_requests": 200,
-        "mean": 2126.253010004839,
-        "p50": 2124.3797485003597,
-        "p95": 2357.042747250671,
-        "p99": 2521.368490069799,
-        "min": 1617.204607995518,
-        "max": 2521.6494030028116
+        "mean": 359.51943426978687,
+        "p50": 355.84096499951556,
+        "p95": 405.6634800013852,
+        "p99": 438.566237446648,
+        "min": 192.0960300049046,
+        "max": 470.22974300489295
       },
       "tokens": {
         "input_tokens": 29537,
         "output_tokens": 0,
         "total_tokens": 29537,
-        "total_tokens_per_second": 276.7019139552443
+        "total_tokens_per_second": 1635.4183700426224
       },
       "errors": []
     },
@@ -97,23 +97,23 @@
       "valid": 200,
       "failures": 0,
       "failure_rate": 0.0,
-      "wall_time_seconds": 108.35292609200405,
-      "requests_per_second": 1.8458200180969462,
-      "valid_requests_per_second": 1.8458200180969462,
+      "wall_time_seconds": 18.32418377299473,
+      "requests_per_second": 10.914537994033331,
+      "valid_requests_per_second": 10.914537994033331,
       "latency_ms": {
         "successful_requests": 200,
-        "mean": 4304.22450824979,
-        "p50": 4323.5696494957665,
-        "p95": 4645.0164912475875,
-        "p99": 4862.483149589316,
-        "min": 1101.0747239997727,
-        "max": 4863.593829999445
+        "mean": 729.6895532352573,
+        "p50": 708.9287404960487,
+        "p95": 852.6510267496633,
+        "p99": 867.4792493946734,
+        "min": 86.21165100339567,
+        "max": 868.7970730024972
       },
       "tokens": {
         "input_tokens": 29537,
         "output_tokens": 0,
         "total_tokens": 29537,
-        "total_tokens_per_second": 272.5999293726475
+        "total_tokens_per_second": 1611.9135436488125
       },
       "errors": []
     },
@@ -123,23 +123,23 @@
       "valid": 200,
       "failures": 0,
       "failure_rate": 0.0,
-      "wall_time_seconds": 111.08056173800287,
-      "requests_per_second": 1.8004950359516954,
-      "valid_requests_per_second": 1.8004950359516954,
+      "wall_time_seconds": 18.684212959000433,
+      "requests_per_second": 10.70422395842247,
+      "valid_requests_per_second": 10.70422395842247,
       "latency_ms": {
         "successful_requests": 200,
-        "mean": 8679.533412700148,
-        "p50": 8793.343082499632,
-        "p95": 9456.883315795494,
-        "p99": 9468.353917112829,
-        "min": 550.297349000175,
-        "max": 11132.837987002858
+        "mean": 1458.3567514898823,
+        "p50": 1468.0268764968787,
+        "p95": 1604.2548320005153,
+        "p99": 1729.7474773564313,
+        "min": 88.10936100053368,
+        "max": 1848.150768004416
       },
       "tokens": {
         "input_tokens": 29537,
         "output_tokens": 0,
         "total_tokens": 29537,
-        "total_tokens_per_second": 265.90610938452613
+        "total_tokens_per_second": 1580.8533152996222
       },
       "errors": []
     }

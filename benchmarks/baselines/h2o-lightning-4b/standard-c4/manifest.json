@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "run_id": "h2o-lightning-4b-standard-c4",
-  "started_at": "2026-12-24T00:32:12.426298Z",
-  "updated_at": "2026-12-24T00:44:34.859138Z",
-  "finished_at": "2026-12-24T00:44:34.859138Z",
-  "git_sha": "91c9033187f4797747fdcbf6fb3ff3745760ae37",
+  "started_at": "2026-12-24T01:24:04.456215Z",
+  "updated_at": "2026-12-24T01:26:03.891314Z",
+  "finished_at": "2026-12-24T01:26:03.891314Z",
+  "git_sha": "9831b36ac938f73dc102eccca0f96d1ed96310f4",
   "git_dirty": false,
   "dataset": {
     "name": "ChaosNLI v1.0",
@@ -44,12 +44,12 @@
   "prompt_profile": "h2o-lightning-4b",
   "raw_capture": {
     "file": "raw.jsonl.gz",
-    "sha256": "65ef863ced0ebc3f74f2ad3023cd49ac25b6113f1356c3df6e65d2fc5512572e",
-    "bytes": 1146963
+    "sha256": "911b9fa6cd025b55707c6cf44e4e1a6227788f33958efc3cc3d4d39859789a0c",
+    "bytes": 1147571
   },
   "predictions_file": {
     "file": "predictions.jsonl",
-    "sha256": "d58616ed3f8dc1e94b235232e5ea15ef89e73174943112dacae165cb8fdd53d6",
-    "bytes": 1347053
+    "sha256": "d17c12951b5f84e99086a1c0f72d1614347defbf189f80f108079e202def5650",
+    "bytes": 1346846
   }
 }
